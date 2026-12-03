@@ -4,6 +4,7 @@ import Img from "../components/Img.astro";
 import Icon from "../components/Icon.astro";
 import site from "../data/site.json";
 import data from "../data/units.json";
+import cmp from "../data/compare.json";
 import night from "../assets/photos/front-night.jpg";
 import day from "../assets/photos/front-day.jpg";
 import living2 from "../assets/photos/living-2.jpg";
@@ -25,7 +26,7 @@ const c = site.contact;
 const mapSrc = "https://www.google.com/maps?q=" + encodeURIComponent(site.mapQuery) + "&output=embed";
 const mapLink = "https://www.google.com/maps/search/" + encodeURIComponent(site.mapQuery);
 
-const nav = [["แบบบ้าน", "#house"], ["ภาพจริง", "#photos"], ["ราคา", "#price"], ["ค่าใช้จ่าย", "#cost"], ["ทำเล", "#location"], ["ติดต่อ", "#contact"]];
+const nav = [["แบบบ้าน", "#house"], ["ภาพจริง", "#photos"], ["ราคา", "#price"], ["เทียบ", "#compare"], ["ค่าใช้จ่าย", "#cost"], ["ทำเล", "#location"], ["ติดต่อ", "#contact"]];
 const nearby = [
   { h: "เดินทางและช้อปปิ้ง", items: ["สถานีรถไฟฟ้าสายสีม่วง คลองบางไผ่", "เซ็นทรัล เวสต์เกต", "อิเกีย บางใหญ่", "โลตัส", "Index Living Mall", "ไทวัสดุ", "ดูโฮม", "แม็คโคร"] },
   { h: "โรงเรียน", items: ["รร.เตรียมอุดมศึกษาพัฒนาการ นนทบุรี", "รร.มารีย์วิทยา เซนต์แมรี่", "รร.พระแม่สกลสงเคราะห์ บางบัวทอง", "รร.กสิณธรเซนต์ปีเตอร์", "รร.บางบัวทอง", "รร.บางบัวทองราษฎร์บำรุง", "รร.สารสาสน์วิเทศ บางบัวทอง"] },
@@ -145,6 +146,32 @@ const gifts = ["หลังคากันสาดหน้าบ้าน", "
           </table>
         </div>
         <p class="small muted note">{data.note} หลังที่ไฮไลต์คือราคาต่ำสุด ทุกหลังเป็นแบบจารุวรี 165 ตร.ม. เหมือนกัน แปลงมุมราคาสูงกว่าเพราะที่ดินกว้างกว่า สอบถามสถานะก่อสร้างของแต่ละหลังได้ที่ผู้ดูแลการขาย</p>
+      </div>
+    </section>
+
+    <section class="sec alt" id="compare">
+      <div class="wrap">
+        <div class="sec-head" data-reveal>
+          <p class="eyebrow">เทียบกันตรงๆ</p>
+          <span class="script">Head to head</span>
+          <h2>เงินเท่ากัน ได้บ้านใหญ่กว่า</h2>
+          <p>เทียบกับบ้านแบรนด์ใหญ่ในย่านเดียวกัน ทั้งข้อที่เราชนะและข้อที่เขาชนะ ช่องสีทองคือฝั่งที่ได้เปรียบในข้อนั้น</p>
+        </div>
+        <div class="tbl-wrap" data-reveal>
+          <table class="units cmp">
+            <thead><tr><th></th>{cmp.cols.map((c, i) => <th class:list={{ us: i === 0 }}>{c}</th>)}</tr></thead>
+            <tbody>
+              {cmp.rows.map((r) => (
+                <tr><th scope="row">{r.k}</th>{r.v.map((v, i) => <td class:list={{ win: r.win.includes(i), us: i === 0 }}>{v}</td>)}</tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <div class="verdict" data-reveal>
+          <div><h3>เลือกวังจารุ ถ้า</h3><p>อยากได้บ้าน 165 ตร.ม. 3 ห้องน้ำ ในงบไม่ถึง 4 ล้าน และอยากอยู่ในหมู่บ้านที่มีเพื่อนบ้านแล้ว</p></div>
+          <div><h3>เลือกแบรนด์ใหญ่ ถ้า</h3><p>สระว่ายน้ำ ฟิตเนส และชื่อแบรนด์สำคัญกว่าพื้นที่ในบ้าน หรืองบต่ำกว่า 3.5 ล้านและรับบ้านเล็กลงได้</p></div>
+        </div>
+        <p class="small muted note">{cmp.note}</p>
       </div>
     </section>
 
