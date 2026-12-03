@@ -1,0 +1,46 @@
+---
+import "../styles/global.css";
+import "../styles/site.css";
+const { title, description } = Astro.props as { title: string; description: string };
+const base = import.meta.env.BASE_URL.replace(/\/$/, "");
+const canonical = new URL(base + "/", Astro.site).href;
+---
+<!doctype html>
+<html lang="th">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={new URL(base + "/og.jpg", Astro.site).href} />
+    <meta property="og:locale" content="th_TH" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wdth,wght@62.5,100;62.5,200;100,100&family=IBM+Plex+Sans+Thai:wght@400;500;600&family=Trirong:wght@300;400;500&family=Sarabun:wght@300;400;500&family=Playfair+Display:ital,wght@0,400;0,500;1,400&display=swap" />
+  </head>
+  <body>
+    <slot />
+    <script>
+      // Fade sections in as they scroll into view.
+      if (!matchMedia("(prefers-reduced-motion: reduce)").matches && "IntersectionObserver" in window) {
+        const els = [...document.querySelectorAll<HTMLElement>("[data-reveal]")];
+        const io = new IntersectionObserver((entries) => {
+          for (const en of entries) if (en.isIntersecting) { en.target.classList.add("in"); io.unobserve(en.target); }
+        }, { rootMargin: "0px 0px -8% 0px", threshold: 0.08 });
+        els.forEach((el) => { el.classList.add("reveal"); io.observe(el); });
+      }
+      // Header turns solid after the hero.
+      const hdr = document.querySelector<HTMLElement>("[data-hdr]");
+      if (hdr) { const u = () => hdr.classList.toggle("solid", scrollY > innerHeight * 0.5); u(); addEventListener("scroll", u, { passive: true }); }
+      // 3D model iframe sizes itself to its content.
+      const fr = document.querySelector<HTMLIFrameElement>("[data-model]");
+      addEventListener("message", (e) => { if (fr && e.source === fr.contentWindow && typeof e.data?.wcHeight === "number") fr.style.height = e.data.wcHeight + "px"; });
+    </script>
+  </body>
+</html>

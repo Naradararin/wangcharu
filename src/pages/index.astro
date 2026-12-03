@@ -1,0 +1,223 @@
+---
+import Base from "../layouts/Base.astro";
+import Img from "../components/Img.astro";
+import Icon from "../components/Icon.astro";
+import site from "../data/site.json";
+import data from "../data/units.json";
+import night from "../assets/photos/front-night.jpg";
+import day from "../assets/photos/front-day.jpg";
+import living2 from "../assets/photos/living-2.jpg";
+import living1 from "../assets/photos/living-1.jpg";
+import bedroom from "../assets/photos/bedroom.jpg";
+import kitchen from "../assets/photos/kitchen.jpg";
+import bathroom from "../assets/photos/bathroom.jpg";
+import stairs from "../assets/photos/stairs.jpg";
+
+const base = import.meta.env.BASE_URL.replace(/\/$/, "");
+const baht = (n: number) => n.toLocaleString("th-TH");
+const units = data.units;
+const pre = data.beforeTransfer.booking + data.beforeTransfer.down;
+const minPrice = Math.min(...units.map((u) => u.price));
+const maxPrice = Math.max(...units.map((u) => u.price));
+const million = (n: number) => (n / 1e6).toFixed(2);
+const todo = (s: string) => /^\[.*\]$/.test(s);
+const c = site.contact;
+const mapSrc = "https://www.google.com/maps?q=" + encodeURIComponent(site.mapQuery) + "&output=embed";
+const mapLink = "https://www.google.com/maps/search/" + encodeURIComponent(site.mapQuery);
+
+const nav = [["แบบบ้าน", "#house"], ["ภาพจริง", "#photos"], ["ราคา", "#price"], ["ค่าใช้จ่าย", "#cost"], ["ทำเล", "#location"], ["ติดต่อ", "#contact"]];
+const nearby = [
+  { h: "เดินทางและช้อปปิ้ง", items: ["สถานีรถไฟฟ้าสายสีม่วง คลองบางไผ่", "เซ็นทรัล เวสต์เกต", "อิเกีย บางใหญ่", "โลตัส", "Index Living Mall", "ไทวัสดุ", "ดูโฮม", "แม็คโคร"] },
+  { h: "โรงเรียน", items: ["รร.เตรียมอุดมศึกษาพัฒนาการ นนทบุรี", "รร.มารีย์วิทยา เซนต์แมรี่", "รร.พระแม่สกลสงเคราะห์ บางบัวทอง", "รร.กสิณธรเซนต์ปีเตอร์", "รร.บางบัวทอง", "รร.บางบัวทองราษฎร์บำรุง", "รร.สารสาสน์วิเทศ บางบัวทอง"] },
+  { h: "โรงพยาบาล", items: ["รพ.บางบัวทอง", "รพ.ชลดา", "รพ.เกษมราษฎร์ รัตนาธิเบศร์ อินเตอร์เนชั่นแนล", "รพ.เกษมราษฎร์ รัตนาธิเบศร์", "รพ.กรุงไทย เวสเทิร์น"] },
+  { h: "หน่วยงานราชการ", items: ["ที่ว่าการอำเภอบางบัวทอง", "สถานีตำรวจบางบัวทอง", "เทศบาลเมืองละหาร"] },
+];
+const specs = [
+  ["ผนัง", "อิฐมวลเบา Q-CON"], ["สีทาบ้าน", "TOA"], ["หลังคา", "กระเบื้องซีแพคโมเนีย SCG"],
+  ["ประตู-หน้าต่าง", "ไวนิล WINDSOR กระจกเขียวตัดแสง 6 มม."], ["บันได", "ขั้นบันไดและราวไม้แดงทั้งหลัง"],
+  ["พื้นชั้นลอยและชั้นสอง", "ไม้ลามิเนต หนา 12 มม."], ["พื้นชั้นล่าง", "กระเบื้องแกรนิตโต้ 60×60 ซม."],
+  ["ห้องน้ำ", "สุขภัณฑ์ American Standard และ VRH"], ["สวิตช์และปลั๊ก", "Panasonic"],
+];
+const gifts = ["หลังคากันสาดหน้าบ้าน", "ปูกระเบื้องลานจอดรถ", "ถังเก็บน้ำบนดิน DOS แอมลูกลอย", "ปั๊มน้ำอัตโนมัติ Hitachi 250 วัตต์"];
+---
+<Base title="บ้านจารุวรี บ้านแฝด 165 ตร.ม. | หมู่บ้านวังจารุ บางบัวทอง" description={`บ้านแฝดสไตล์บ้านเดี่ยว 165 ตร.ม. 3 ห้องนอน 3 ห้องน้ำ หมู่บ้านวังจารุ บางบัวทอง นนทบุรี เหลือ ${units.length} หลัง ราคาเริ่ม ${million(minPrice)} ล้านบาท`}>
+  <header class="hdr" data-hdr>
+    <div class="wrap bar">
+      <a class="brand" href="#top"><b>บ้านวังจารุ</b><span>บางบัวทอง · นนทบุรี</span></a>
+      <nav aria-label="เมนู">{nav.map(([t, h]) => <a href={h}>{t}</a>)}</nav>
+      <a class="btn gold sm" href="#contact"><Icon name="line" />นัดชมบ้าน</a>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hero">
+      <div class="hero-img"><Img src={night} alt="บ้านแฝดจารุวรีตอนค่ำ เปิดไฟทั้งหลัง (ภาพจากโครงการ)" loading="eager" quality={86} /></div>
+      <div class="wrap hero-text">
+        <p class="eyebrow">หมู่บ้านวังจารุ · บางบัวทอง</p>
+        <span class="script">Jaruwaree Twin House</span>
+        <h1>บ้านใหญ่ขึ้น<br />ในราคาบ้านแฝด</h1>
+        <p class="lead">บ้านแฝดสไตล์บ้านเดี่ยว 165 ตร.ม. 3 ห้องนอน 3 ห้องน้ำ มีห้องพักผ่อนชั้นบน จอดรถในร่ม 2 คัน ในหมู่บ้านที่มีคนเข้าอยู่แล้ว 97 หลัง</p>
+        <div class="cta">
+          <a class="btn dark" href="#house">ดูบ้านแบบ 3 มิติ</a>
+          <a class="btn" href="#price">ดูราคาทุกหลัง</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="facts-band">
+      <div class="wrap facts-grid">
+        <div data-reveal><b>165</b><span>ตร.ม. พื้นที่ใช้สอย</span></div>
+        <div data-reveal><b>3 · 3</b><span>ห้องนอน · ห้องน้ำ</span></div>
+        <div data-reveal><b>~41</b><span>ตร.ว. ที่ดิน</span></div>
+        <div data-reveal><b>{million(minPrice)}</b><span>ล้านบาท ราคาเริ่มต้น</span></div>
+        <div data-reveal><b>{units.length}</b><span>หลังสุดท้าย</span></div>
+      </div>
+    </section>
+
+    <section class="sec" id="house">
+      <div class="wrap">
+        <div class="sec-head" data-reveal>
+          <p class="eyebrow">แบบบ้าน</p>
+          <span class="script">Explore the house</span>
+          <h2>หมุน ยกหลังคา แยกชั้นดูได้</h2>
+          <p>โมเดลจำลองจากแปลนของโครงการ กด "แยกชั้น" เพื่อดูหลังคา ชั้นบน และชั้นล่างแยกกัน กด "ยามเย็น" เพื่อดูตอนเปิดไฟ ขนาดห้องเป็นค่าประมาณ</p>
+        </div>
+      </div>
+      <div class="wrap model-wrap">
+        <iframe data-model src={`${base}/model/?embed`} title="โมเดล 3 มิติ บ้านจารุวรี" loading="lazy"></iframe>
+        <p class="small"><a class="link" href={`${base}/model/`}>เปิดโมเดลเต็มจอ</a></p>
+      </div>
+    </section>
+
+    <section class="sec alt" id="photos">
+      <div class="wrap">
+        <div class="sec-head" data-reveal>
+          <p class="eyebrow">ภาพจริง</p>
+          <span class="script">The model house</span>
+          <h2>ภาพจากบ้านตัวอย่าง</h2>
+          <p>ภาพถ่ายจากโบรชัวร์ของโครงการ เฟอร์นิเจอร์เป็นของตกแต่งบ้านตัวอย่าง ไม่รวมในราคา ชมบ้านตัวอย่างได้ที่แปลง 064 และ 157</p>
+        </div>
+        <div class="mosaic">
+          <figure class="m1" data-reveal><Img src={day} alt="หน้าบ้านแฝดจารุวรี ตอนกลางวัน" sizes="(max-width:800px) 100vw, 60vw" /><figcaption>หน้าบ้าน</figcaption></figure>
+          <figure class="m2" data-reveal><Img src={living2} alt="ห้องรับแขก เปิดออกระเบียงข้าง" sizes="(max-width:800px) 100vw, 40vw" /><figcaption>ห้องรับแขก</figcaption></figure>
+          <figure data-reveal><Img src={bedroom} alt="ห้องนอนใหญ่" sizes="(max-width:800px) 50vw, 25vw" /><figcaption>ห้องนอนใหญ่</figcaption></figure>
+          <figure data-reveal><Img src={living1} alt="ห้องพักผ่อนชั้นบน" sizes="(max-width:800px) 50vw, 25vw" /><figcaption>ห้องพักผ่อน</figcaption></figure>
+          <figure data-reveal><Img src={kitchen} alt="ครัว" sizes="(max-width:800px) 50vw, 25vw" /><figcaption>ครัว</figcaption></figure>
+          <figure data-reveal><Img src={stairs} alt="บันไดไม้แดง" sizes="(max-width:800px) 50vw, 25vw" /><figcaption>บันไดไม้แดง</figcaption></figure>
+          <figure data-reveal><Img src={bathroom} alt="ห้องน้ำ" sizes="(max-width:800px) 50vw, 25vw" /><figcaption>ห้องน้ำ</figcaption></figure>
+        </div>
+        <div class="spec" data-reveal>
+          <div>
+            <h3>วัสดุหลัก</h3>
+            <dl>{specs.map(([k, v]) => <><dt>{k}</dt><dd>{v}</dd></>)}</dl>
+          </div>
+          <div>
+            <h3>ของแถมจากโครงการ</h3>
+            <ul>{gifts.map((g) => <li>{g}</li>)}</ul>
+            <p class="small muted">ตามใบราคาวันที่ {data.asOf} โครงการขอสงวนสิทธิ์เปลี่ยนของแถม</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="sec" id="price">
+      <div class="wrap">
+        <div class="sec-head" data-reveal>
+          <p class="eyebrow">ราคา</p>
+          <span class="script">The last {units.length}</span>
+          <h2>ราคาทุกหลังที่เหลือ</h2>
+          <p>ราคาขายสุทธิ {million(minPrice)}–{million(maxPrice)} ล้านบาท ทุกหลังจ่ายก่อนโอนเท่ากัน {baht(pre)} บาท ที่เหลือจ่ายวันโอน</p>
+        </div>
+        <div class="tbl-wrap" data-reveal>
+          <table class="units">
+            <thead><tr><th>บ้านเลขที่</th><th>แปลง</th><th class="n">ที่ดิน (ตร.ว.)</th><th class="n">ราคาขายสุทธิ</th><th class="n">จ่ายวันโอน</th></tr></thead>
+            <tbody>
+              {units.map((u) => (
+                <tr class={u.price === minPrice ? "best" : ""}>
+                  <td>{u.no}</td>
+                  <td>{u.plot}{u.corner && <span class="tag">มุม</span>}{u.model && <span class="tag dark">บ้านตัวอย่าง</span>}</td>
+                  <td class="n">{u.land.toFixed(2)}</td>
+                  <td class="n"><b>{baht(u.price)}</b></td>
+                  <td class="n">{baht(u.price - pre)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <p class="small muted note">{data.note} หลังที่ไฮไลต์คือราคาต่ำสุด ทุกหลังเป็นแบบจารุวรี 165 ตร.ม. เหมือนกัน แปลงมุมราคาสูงกว่าเพราะที่ดินกว้างกว่า สอบถามสถานะก่อสร้างของแต่ละหลังได้ที่ผู้ดูแลการขาย</p>
+      </div>
+    </section>
+
+    <section class="sec dark" id="cost">
+      <div class="wrap">
+        <div class="sec-head" data-reveal>
+          <p class="eyebrow">ค่าใช้จ่าย</p>
+          <span class="script">What you actually pay</span>
+          <h2>เงินก้อนแรก {baht(pre)} บาท</h2>
+          <p>ก่อนถึงวันโอน จ่ายแค่นี้ ส่วนที่เหลือใช้สินเชื่อธนาคาร</p>
+        </div>
+        <ol class="steps">
+          <li data-reveal><b>{baht(data.beforeTransfer.booking)}</b><span>วันจองและทำสัญญา</span></li>
+          <li data-reveal><b>{baht(data.beforeTransfer.down)}</b><span>เงินดาวน์ ผ่อน {data.beforeTransfer.downInstalments} งวด (งวดละ {baht(data.beforeTransfer.down / data.beforeTransfer.downInstalments)})</span></li>
+          <li data-reveal><b>วันโอน</b><span>จ่ายส่วนที่เหลือ ด้วยสินเชื่อบ้าน</span></li>
+        </ol>
+        <div class="cost-notes" data-reveal>
+          <div>
+            <h3>ค่าส่วนกลาง</h3>
+            <p>18 บาท/ตร.ว./เดือน ชำระล่วงหน้า 3 ปี สำหรับที่ดิน 41.3 ตร.ว. ประมาณ {baht(Math.round(18 * 41.3 * 36))} บาท</p>
+          </div>
+          <div>
+            <h3>ค่าโอนและจดจำนอง</h3>
+            <p>มาตรการรัฐลดเหลือ 0.01% สำหรับบ้านราคาไม่เกิน 7 ล้านบาท ถึง 30 มิ.ย. 2570 ตรวจสอบเงื่อนไขล่าสุดกับกรมที่ดินหรือธนาคารก่อนโอน</p>
+          </div>
+          <div>
+            <h3>เช็กสินเชื่อก่อนจอง</h3>
+            <p>ช่วงนี้ธนาคารปฏิเสธสินเชื่อบ้านเกือบครึ่ง ให้ผู้ดูแลการขายช่วยประเมินรายได้และภาระหนี้ก่อน จะได้ไม่เสียเงินจองฟรี</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="sec" id="location">
+      <div class="wrap loc">
+        <div>
+          <div class="sec-head" data-reveal>
+            <p class="eyebrow">ทำเล</p>
+            <span class="script">Location</span>
+            <h2>ติดถนน 340 ใกล้ทุกอย่างที่ใช้ทุกวัน</h2>
+            <p>{site.area}</p>
+          </div>
+          <div class="near">
+            {nearby.map((g) => <div data-reveal><h3>{g.h}</h3><ul>{g.items.map((i) => <li>{i}</li>)}</ul></div>)}
+          </div>
+          <p class="small muted">รายชื่อสถานที่จากโครงการ ระยะทางและเวลาเดินทางรอตรวจสอบ</p>
+        </div>
+        <div class="map" data-reveal>
+          <iframe src={mapSrc} title="แผนที่หมู่บ้านวังจารุ" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+          <a class="link" href={mapLink} target="_blank" rel="noopener">เปิดใน Google Maps</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="sec contact" id="contact">
+      <div class="wrap">
+        <div class="sec-head center" data-reveal>
+          <span class="script">Visit the model house</span>
+          <h2>นัดชมบ้านตัวอย่าง</h2>
+          <p>ทักมาได้เลย ช่วยเลือกหลัง ประเมินสินเชื่อ และพาชมบ้านตัวอย่าง</p>
+        </div>
+        <div class="contact-row" data-reveal>
+          <a class:list={["btn gold", { todo: todo(c.line) }]} data-todo="รอข้อมูล" href={c.lineUrl || "#contact"}><Icon name="line" />{c.line}</a>
+          <a class:list={["btn dark", { todo: todo(c.phone) }]} data-todo="รอข้อมูล" href={todo(c.phone) ? "#contact" : "tel:" + c.phone}><Icon name="phone" />{c.phone}</a>
+          <a class="btn" href={c.facebookUrl} target="_blank" rel="noopener"><Icon name="facebook" />เพจหมู่บ้านวังจารุ</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <div class="wrap">
+      <p>ข้อมูลราคาและวัสดุจากเอกสารของโครงการ ณ {data.asOf} โมเดล 3 มิติเป็นภาพจำลองจากแปลน ไม่ใช่แบบก่อสร้าง ภาพบ้านตัวอย่างอาจต่างจากบ้านที่ส่งมอบ</p>
+    </div>
+  </footer>
+</Base>

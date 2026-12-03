@@ -1,0 +1,348 @@
+<!doctype html>
+<html lang="th">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="บ้านแฝดจารุวรี 165 ตร.ม. หมู่บ้านวังจารุ บางบัวทอง นนทบุรี โมเดล 3 มิติ แยกชั้นดูได้ พร้อมแปลนบ้าน">
+<title>โมเดล 3 มิติ บ้านจารุวรี | หมู่บ้านวังจารุ บางบัวทอง</title>
+<script>if(/[?&]embed/.test(location.search))document.documentElement.classList.add('embed')</script>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Prompt:wght@500;600;700&family=IBM+Plex+Sans+Thai:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion, calm: a sales-gallery model of one real house type
+   IDEA the architect's presentation model on the sales-office table: lift the roof, look inside
+   PICTURE a three.js twin-house model, roof off to show each floor furnished; redrawn colour plans below
+   COLOUR deep garden green ground, white paper, warm sun yellow accent, wall cream and the house's own red-brown and blue-grey
+   TYPE Prompt (display) + IBM Plex Sans Thai (text)
+   LAYOUT laptop: title row, model wide with room list beside; phone: title, model, chips, list */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1612);--ink:light-dark(#14201a,#e8efe9);--mute:light-dark(#4d5c53,#a9b8ae);--green:#3A3129;--green2:light-dark(#e6efe9,#16241d);--sun:#C9A46A;--line:light-dark(#d6e0d9,#2a3a31);--card:light-dark(#f6f9f7,#141f19)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.6 "IBM Plex Sans Thai",system-ui,sans-serif;overflow-x:clip;margin:0}
+h1,h2,h3{font-family:Prompt,"IBM Plex Sans Thai",sans-serif;line-height:1.1;letter-spacing:-.01em;margin:0}
+p{margin:0 0 .8em}
+.band{padding-block:clamp(24px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+.top{background:var(--green);color:#fff;margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + clamp(24px,4vw,48px))}
+.head{display:flex;flex-wrap:wrap;gap:12px 32px;align-items:end;justify-content:space-between;margin-bottom:20px}
+.head h1{font-size:clamp(34px,5vw,52px)}
+.head .sub{opacity:.85;font-size:17px;margin-top:6px}
+.facts{display:flex;gap:22px;flex-wrap:wrap}
+.facts div{border-left:3px solid var(--sun);padding-left:12px}
+.facts b{display:block;font:700 26px/1.1 Prompt;color:var(--sun);white-space:nowrap}
+.facts small{opacity:.8;font-size:14px}
+.viewer{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px}
+.stage{position:relative;height:min(64svh,580px);min-height:340px;border-radius:20px;overflow:hidden;background:linear-gradient(#bfe2f5,#eef8fc 72%);touch-action:pan-y;cursor:grab}
+.stage.eve{background:linear-gradient(#262a57,#d9825a 88%)}
+.stage canvas{position:absolute;inset:0;width:100%!important;height:100%!important}
+.chips{position:absolute;left:10px;right:10px;bottom:10px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.chip{min-height:40px;padding:0 14px;border-radius:99px;border:0;background:rgba(255,255,255,.9);color:#14201a;font:500 14px "IBM Plex Sans Thai";cursor:pointer}
+.chip[aria-pressed=true]{background:#14201a;color:#fff}
+.chip:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.note{position:absolute;top:10px;left:10px;font-size:13px;background:rgba(255,255,255,.9);color:#14201a;padding:3px 10px;border-radius:8px}
+.tag{position:absolute;left:0;top:0;pointer-events:none;font:600 14px Prompt,"IBM Plex Sans Thai",sans-serif;color:#14201a;background:rgba(255,255,255,.92);padding:4px 12px 4px 10px;border-radius:99px;border-left:4px solid var(--sun);white-space:nowrap;opacity:0;transition:opacity .4s;box-shadow:0 4px 14px rgba(0,0,0,.12)}
+.tag small{font:500 12px "IBM Plex Sans Thai";color:#4d5c53;margin-left:6px}
+.stage.layer .tag{opacity:1}
+.hint{position:absolute;top:10px;right:10px;font-size:13px;background:rgba(255,255,255,.75);color:#14201a;padding:3px 10px;border-radius:8px}
+.rooms{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.18);border-radius:20px;padding:18px}
+.rooms h3{font-size:19px;margin-bottom:10px}
+.rooms ul{list-style:none;padding:0;margin:0}
+.rooms li{display:grid;grid-template-columns:14px minmax(0,1fr) auto;gap:10px;align-items:start;padding:9px 0;border-bottom:1px solid rgba(255,255,255,.14);font-size:15px}
+.rooms li i{width:14px;height:14px;border-radius:4px;margin-top:5px}
+.rooms li span{opacity:.75;font-size:13px;display:block}
+.rooms li em{font-style:normal;white-space:nowrap;opacity:.9}
+.plans{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:24px;margin-top:20px}
+.plan{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px}
+.plan h3{font-size:22px}
+.plan p{color:var(--mute);margin:4px 0 10px}
+.fig{position:relative;aspect-ratio:1/1.08}
+.fig svg{position:absolute;inset:0;width:100%;height:100%}
+.fig text{font:500 13px "IBM Plex Sans Thai",sans-serif;fill:#14201a}
+.fig text.s{font-size:11.5px;fill:#4d5c53}
+.story{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:18px;margin-top:20px}
+.story div{border-top:3px solid var(--green);padding-top:10px}
+.story h3{font-size:18px;margin-bottom:4px}
+.story p{color:var(--mute);font-size:15px}
+h2{font-size:clamp(26px,3.6vw,36px)}
+.lead{color:var(--mute);max-width:66ch}
+footer{font-size:14px;color:var(--mute)}
+html.embed{color-scheme:light}html.embed .stage{height:clamp(340px,62vw,580px);min-height:0}html.embed .head,html.embed footer{display:none}html.embed .top{margin-top:0;padding-top:0;background:transparent;color:var(--ink)}html.embed .rooms{background:var(--card);border-color:var(--line)}html.embed .rooms li{border-color:var(--line)}html.embed .band{padding-left:0;padding-right:0}html.embed body{background:transparent}
+@media(max-width:860px){.viewer{grid-template-columns:1fr}.stage{height:56svh}}
+</style>
+
+<section class="band top">
+ <div class="wrap">
+  <div class="head">
+   <div>
+    <h1>บ้านจารุวรี</h1>
+    <div class="sub">บ้านแฝดสไตล์บ้านเดี่ยว หมู่บ้านวังจารุ บางบัวทอง</div>
+   </div>
+   <div class="facts">
+    <div><b>165 ตร.ม.</b><small>พื้นที่ใช้สอย</small></div>
+    <div><b>3 นอน 3 น้ำ</b><small>+ ห้องพักผ่อน</small></div>
+    <div><b>2 คัน</b><small>ที่จอดรถในร่ม</small></div>
+   </div>
+  </div>
+  <div class="viewer">
+   <div class="stage" id="stage" role="img" aria-label="โมเดลบ้านแฝดจารุวรี 3 มิติ หมุนได้ และยกหลังคาดูห้องได้">
+    <div class="note">ภาพจำลองจากแปลนโครงการ</div>
+    <div class="hint">ลากเพื่อหมุน</div>
+    <div class="tag" data-tag="roof">หลังคา<small>ทรงปั้นหยา</small></div>
+    <div class="tag" data-tag="uf">ชั้นบน<small>3 นอน 2 น้ำ ห้องพักผ่อน</small></div>
+    <div class="tag" data-tag="gf">ชั้นล่าง<small>รับแขก ครัว จอดรถ 2 คัน</small></div>
+    <div class="chips">
+     <button class="chip" data-mode="out" aria-pressed="true">หน้าบ้าน</button>
+     <button class="chip" data-mode="up" aria-pressed="false">ดูชั้นบน</button>
+     <button class="chip" data-mode="down" aria-pressed="false">ดูชั้นล่าง</button>
+     <button class="chip" data-mode="layer" aria-pressed="false">แยกชั้น</button>
+     <button class="chip" id="eve" aria-pressed="false">ยามเย็น</button>
+    </div>
+   </div>
+   <aside class="rooms">
+    <h3 id="rtitle">ทั้งหลัง</h3>
+    <ul id="rlist"></ul>
+   </aside>
+  </div>
+ </div>
+</section>
+
+<section class="band">
+ <div class="wrap">
+  <h2>แปลนบ้าน 2 ชั้น</h2>
+  <p class="lead">วาดใหม่จากแปลนของโครงการ แสดงหนึ่งหลัง (ฝั่งซ้ายของบ้านแฝด) ด้านล่างของภาพคือหน้าบ้าน ขนาดห้องเป็นค่าประมาณ</p>
+  <div class="plans">
+   <div class="plan"><h3>ชั้นล่าง</h3><p>รับแขกต่อเนื่องกับมุมทานข้าว ครัวแยกเป็นสัดส่วน จอดรถ 2 คันในร่ม</p><div class="fig" id="p1"></div></div>
+   <div class="plan"><h3>ชั้นบน</h3><p>ห้องพักผ่อนกลางบ้าน ห้องนอนใหญ่มีห้องน้ำในตัว ห้องนอน 2 และ 3 ใช้ห้องน้ำร่วม</p><div class="fig" id="p2"></div></div>
+  </div>
+  <div class="story">
+   <div><h3>ลูกมีห้องของตัวเอง</h3><p>ห้องนอน 2 และ 3 อยู่ฝั่งหลังบ้าน เงียบ และมีห้องน้ำใช้ร่วมกันอยู่ตรงกลาง</p></div>
+   <div><h3>มุมพักผ่อนชั้นบน</h3><p>ห้องโถงกลางชั้นบนไว้ดูหนัง ทำการบ้าน หรือทำงานจากบ้าน แยกจากห้องรับแขกข้างล่าง</p></div>
+   <div><h3>ครัวปิด กลิ่นไม่ลอย</h3><p>ครัวแยกด้วยบานกระจกบานใหญ่ ทำอาหารไทยได้เต็มที่</p></div>
+   <div><h3>เดินไปสวนตอนเย็น</h3><p>ในโครงการมีสวนหย่อมและสวนสาธารณะรวมราว 5 ไร่</p></div>
+  </div>
+ </div>
+</section>
+
+<footer class="band">
+ <div class="wrap">ภาพจำลองทั้งหมดทำจากแปลนในโบรชัวร์ของโครงการ สัดส่วนโดยประมาณ ไม่ใช่แบบก่อสร้าง สี วัสดุ และเฟอร์นิเจอร์เป็นตัวอย่าง</div>
+</footer>
+
+<script>if(document.documentElement.classList.contains('embed')&&parent!==window){const post=()=>parent.postMessage({wcHeight:document.documentElement.scrollHeight},'*');new ResizeObserver(post).observe(document.body);addEventListener('load',post)}</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+{
+// unit-local plan, metres: x 0 = outer side wall, 10 = shared wall; z 0 = rear, larger = front
+const C={wood:'#b07a4a',tile:'#e9e2d0',blue:'#a9cfe0',grey:'#d4d7d3',park:'#c9ccc6',fam:'#c08a58',stone:'#ece6d6'};
+const GF=[
+ {n:'มุมทานอาหาร',x:0,z:0,w:4.2,d:4.6,c:C.wood,f:'ต่อเนื่องกับห้องรับแขก'},
+ {n:'ห้องรับแขก',x:0,z:4.6,w:4.2,d:6.4,c:C.wood,f:'โปร่ง เปิดออกระเบียงข้าง'},
+ {n:'ครัว',x:4.2,z:0,w:3.4,d:3.2,c:C.tile,f:'แยกเป็นสัดส่วน'},
+ {n:'ซักล้าง',x:7.6,z:0,w:2.4,d:3.2,c:C.grey,f:''},
+ {n:'บันได',x:4.2,z:3.2,w:1.8,d:2.2,c:C.wood,f:'',stair:1},
+ {n:'ห้องน้ำ',x:6,z:3.2,w:1.6,d:2.2,c:C.blue,f:'ห้องน้ำชั้นล่าง'},
+ {n:'เก็บของ',x:7.6,z:3.2,w:2.4,d:2.2,c:C.grey,f:''},
+ {n:'โรงจอดรถ',x:4.2,z:5.4,w:5.8,d:6.1,c:C.park,f:'2 คัน ในร่ม',open:1},
+ {n:'ระเบียงข้าง',x:-1.3,z:6,w:1.3,d:3.4,c:C.stone,f:'',open:1}
+];
+const UF=[
+ {n:'ห้องนอน 2',x:0,z:0,w:3.6,d:3.6,c:'#e9d9bf',f:'หันหลังบ้าน เงียบ'},
+ {n:'ห้องน้ำ 2',x:3.6,z:0,w:1.4,d:2.6,c:C.blue,f:'ใช้ร่วมห้อง 2 และ 3'},
+ {n:'โถง',x:3.6,z:2.6,w:1.4,d:1,c:C.fam,f:''},
+ {n:'ห้องนอน 3',x:5,z:0,w:5,d:3.6,c:'#e9d9bf',f:''},
+ {n:'ห้องน้ำห้องนอนใหญ่',x:0,z:3.6,w:2.4,d:2.6,c:C.blue,f:'แยกส่วนเปียกแห้ง'},
+ {n:'ตู้เสื้อผ้า',x:2.4,z:3.6,w:1.8,d:2.6,c:'#e9d9bf',f:''},
+ {n:'ห้องนอนใหญ่',x:0,z:6.2,w:4.2,d:4.8,c:'#e9d9bf',f:'ห้องน้ำในตัว เปิดออกระเบียง'},
+ {n:'ห้องพักผ่อน',x:4.2,z:3.6,w:5.8,d:4.6,c:C.fam,f:'โถงกลางชั้นบน',stair:1},
+ {n:'ระเบียง',x:0,z:11,w:4.2,d:1.2,c:C.stone,f:'',open:1}
+];
+const area=r=>Math.round(r.w*r.d);
+
+// ---------- floor plans (SVG) ----------
+const furn={ // plan furniture: [x,z,w,d,label?]
+ 1:[[0.4,1.4,0.6,1.8],[1.4,1.6,1.6,1],[0.25,6.6,0.9,2.4],[1.9,7.2,0.8,1.2],[3.7,6.8,0.4,2],[4.4,0.15,3,0.6],[6.6,4.6,0.5,0.6],[5.2,6.4,1.9,4.4],[7.6,6.4,1.9,4.4]],
+ 2:[[0.9,0.2,1.6,2],[6.6,0.2,1.6,2],[0.15,7.5,2,1.8],[2.5,3.8,0.6,2.2],[6.4,6.9,2.4,0.9],[7,3.8,1.6,0.4],[4.05,1.85,0.5,0.6],[0.3,3.9,0.6,0.5]]
+};
+function plan(el,rooms,fl){
+ const s=document.getElementById(el);
+ const draw=()=>{
+  const W=s.clientWidth,H=s.clientHeight,minX=-1.5,maxX=10.2,minZ=-0.3,maxZ=fl==1?11.8:12.4;
+  const k=Math.min(W/(maxX-minX),H/(maxZ-minZ)),ox=(W-(maxX-minX)*k)/2-minX*k,oz=(H-(maxZ-minZ)*k)/2-minZ*k;
+  const X=v=>ox+v*k,Z=v=>oz+v*k;
+  let g='';
+  rooms.forEach(r=>{
+   g+=`<rect x="${X(r.x)}" y="${Z(r.z)}" width="${r.w*k}" height="${r.d*k}" fill="${r.c}" stroke="${r.open?'#9aa49c':'#2b2b2b'}" stroke-width="${r.open?1:3}" ${r.open?'stroke-dasharray="5 4"':''}/>`;
+   if(r.stair){const sx=r.x,sz=fl==1?r.z:3.6;for(let i=0;i<8;i++)g+=`<line x1="${X(sx)}" x2="${X(sx+1.8)}" y1="${Z(sz+0.27*i+0.1)}" y2="${Z(sz+0.27*i+0.1)}" stroke="#6b4a2c" stroke-width="1"/>`;}
+  });
+  furn[fl].forEach(f=>g+=`<rect x="${X(f[0])}" y="${Z(f[1])}" width="${f[2]*k}" height="${f[3]*k}" rx="3" fill="#fff" fill-opacity=".75" stroke="#6b6b6b" stroke-width="1"/>`);
+  rooms.forEach(r=>{
+   if(r.w*k<46||r.d*k<30)return;
+   if(r.n=='โถง')return;const cx=X(r.x+r.w/2),cz=Z(/ห้องนอน/.test(r.n)?r.z+r.d-0.75:(r.d>3.2&&!r.open&&r.n!='ห้องพักผ่อน')?r.z+0.75:r.z+r.d/2);
+   g+=`<text x="${cx}" y="${cz-2}" text-anchor="middle">${r.n.replace('ห้องน้ำห้องนอนใหญ่','ห้องน้ำ')}</text>`;
+   if(!r.open)g+=`<text class="s" x="${cx}" y="${cz+14}" text-anchor="middle">~${area(r)} ตร.ม.</text>`;
+  });
+  g+=`<text class="s" x="${W/2}" y="${H-4}" text-anchor="middle">หน้าบ้าน</text>`;
+  s.innerHTML=`<svg viewBox="0 0 ${W} ${H}">${g}</svg>`;
+ };
+ const ro=new ResizeObserver(draw);ro.observe(s);
+}
+plan('p1',GF,1);plan('p2',UF,2);
+
+// ---------- room list ----------
+const lists={out:['ทั้งหลัง',[...GF,...UF].filter(r=>!r.open&&r.f)],layer:['แยกชั้น',[...GF,...UF].filter(r=>!r.open&&r.f)],up:['ชั้นบน',UF.filter(r=>r.f)],down:['ชั้นล่าง',GF.filter(r=>r.f)]};
+function setList(m){
+ const [t,rs]=lists[m];
+ document.getElementById('rtitle').textContent=t;
+ document.getElementById('rlist').innerHTML=rs.map(r=>`<li><i style="background:${r.c}"></i><div>${r.n}<span>${r.f}</span></div><em>${r.open?'':'~'+area(r)+' ตร.ม.'}</em></li>`).join('');
+}
+setList('out');
+
+// ---------- 3D ----------
+const stage=document.getElementById('stage');
+if(window.THREE){
+ const T=THREE,scene=new T.Scene();
+ const ren=new T.WebGLRenderer({antialias:true,alpha:true});
+ ren.setPixelRatio(Math.min(devicePixelRatio,2));ren.shadowMap.enabled=true;ren.shadowMap.type=T.PCFSoftShadowMap;
+ ren.outputEncoding=T.sRGBEncoding;ren.toneMapping=T.ACESFilmicToneMapping;ren.toneMappingExposure=1.05;
+ stage.prepend(ren.domElement);
+ const cam=new T.PerspectiveCamera(36,1,0.1,300);
+ const lin=c=>new T.Color(c).convertSRGBToLinear();
+ const hemi=new T.HemisphereLight(lin('#eaf4ff'),lin('#5d7a4a'),1.0);scene.add(hemi);
+ const sun=new T.DirectionalLight(lin('#fff1d6'),2.4);sun.position.set(16,26,20);sun.castShadow=true;
+ sun.shadow.mapSize.set(2048,2048);sun.shadow.bias=-0.0004;sun.shadow.radius=3;Object.assign(sun.shadow.camera,{left:-26,right:26,top:26,bottom:-26,far:90});scene.add(sun);
+ const fill=new T.DirectionalLight(lin('#cfe3ff'),0.5);fill.position.set(-18,10,-8);scene.add(fill);
+ const mat={},M=(c,o={})=>{const key=c+JSON.stringify(o);return mat[key]||(mat[key]=new T.MeshStandardMaterial(Object.assign({color:lin(c),roughness:.85,metalness:0},o)));};
+ const edgeM=new T.LineBasicMaterial({color:0x2a2a2a,transparent:true,opacity:.28});
+ const box=(g,w,h,d,x,y,z,c,o,edge)=>{const geo=new T.BoxGeometry(w,h,d),m=new T.Mesh(geo,M(c,o));m.position.set(x,y,z);m.castShadow=m.receiveShadow=true;g.add(m);
+  if(edge){const l=new T.LineSegments(new T.EdgesGeometry(geo),edgeM);l.position.copy(m.position);g.add(l);}return m;};
+ // ground, road, kerb, lawn patches
+ const gr=new T.Mesh(new T.CircleGeometry(60,64),M('#86b463'));gr.rotation.x=-Math.PI/2;gr.receiveShadow=true;scene.add(gr);
+ box(scene,60,0.04,5,0,0.02,9.6,'#8d8f8c');box(scene,60,0.1,0.25,0,0.05,7.0,'#e9e6dc');box(scene,60,0.1,0.25,0,0.05,12.2,'#e9e6dc');
+ for(let i=-6;i<=6;i++)box(scene,1.6,0.05,0.14,i*4.4,0.045,9.6,'#f4f1e8');
+ box(scene,5.8,0.05,0.8,-7.1,0.03,6.9,'#cfc8b8');box(scene,5.8,0.05,0.8,7.1,0.03,6.9,'#cfc8b8');
+ // trees
+ const leafs=['#4f8a3c','#5f9a45','#3f7a36','#6aa64f'];
+ function tree(x,z,s,k){
+  const g=new T.Group();g.position.set(x,0,z);scene.add(g);
+  const tr=new T.Mesh(new T.CylinderGeometry(.12*s,.18*s,1.8*s,8),M('#6b4f37'));tr.position.y=.9*s;tr.castShadow=true;g.add(tr);
+  [[0,2.4,0,1.25],[.55,2.0,.25,.9],[-.5,2.1,-.2,.95],[.1,3.0,-.1,.85]].forEach(([a,b,c,r],j)=>{
+   const m=new T.Mesh(new T.IcosahedronGeometry(r*s,1),M(leafs[(k+j)%4],{flatShading:true}));m.position.set(a*s,b*s,c*s);m.castShadow=m.receiveShadow=true;g.add(m);});
+ }
+ [[-15,-4,1.25],[-14,4,1],[15,-3,1.3],[14.5,4.5,.95],[-6,-10.5,1.4],[0,-11,1.1],[7,-10,1.35],[-21,13.5,1.1],[-12,14,1],[3,14.3,1.2],[13,13.8,1.05],[22,14,1.15]].forEach((t,i)=>tree(t[0],t[1],t[2],i));
+ // hedges along side boundaries
+ box(scene,0.6,0.9,9,-12.2,0.45,1.5,'#4c7f3a');box(scene,0.6,0.9,9,12.2,0.45,1.5,'#4c7f3a');
+ const glassMats=[],lamps=[];
+ function unit(side){
+  // side -1 = left (cutaway), +1 = right (mirror)
+  const U={g:new T.Group(),gf:new T.Group(),uf:new T.Group(),roof:new T.Group()};
+  U.g.add(U.gf,U.uf,U.roof);scene.add(U.g);
+  const wx=lx=>side<0?-10+lx:10-lx, oz=-6;
+  const H=2.8,Y2=3;
+  const slab=(g,r,y)=>box(g,r.w,0.14,r.d,wx(r.x+r.w/2),y+0.07,r.z+r.d/2+oz,r.c,undefined,!r.open);
+  const walls=(g,r,y,h,col)=>{
+   const t=0.15,cx=wx(r.x+r.w/2),cz=r.z+r.d/2+oz;
+   box(g,r.w,h,t,cx,y+h/2,r.z+oz,col,0,1);box(g,r.w,h,t,cx,y+h/2,r.z+r.d+oz,col,0,1);
+   box(g,t,h,r.d,wx(r.x),y+h/2,cz,col,0,1);box(g,t,h,r.d,wx(r.x+r.w),y+h/2,cz,col,0,1);
+  };
+  GF.forEach(r=>{slab(U.gf,r,0);if(!r.open)walls(U.gf,r,0.14,H,r.x<4.2?'#f6f0e1':'#efe8d6');});
+  UF.forEach(r=>{slab(U.uf,r,Y2);if(!r.open)walls(U.uf,r,Y2+0.14,H,r.x<4.2?'#f6f0e1':'#8fa7b3');});
+  // red-brown corner band on front wing, split per floor so layers separate cleanly
+  box(U.gf,0.2,2.95,1.2,wx(0)-(side<0?0.06:-0.06),1.48,10.4+oz,'#8a3b2a',0,1);
+  box(U.uf,0.2,2.9,1.2,wx(0)-(side<0?0.06:-0.06),Y2+1.45,10.4+oz,'#8a3b2a',0,1);
+  // balcony rail, carport canopy (belongs to ground floor), columns, gate
+  box(U.uf,4.2,0.06,0.08,wx(2.1),Y2+1.1,12.2+oz,'#2b2b2b');
+  for(let i=0;i<14;i++)box(U.uf,0.04,0.95,0.04,wx(0.15+i*0.3),Y2+0.62,12.2+oz,'#2b2b2b');
+  box(U.gf,5.8,0.18,3.3,wx(7.1),2.95,9.85+oz,'#e3dccb',0,1);
+  box(U.gf,0.25,2.85,0.25,wx(9.8),1.43,11.4+oz,'#efe9da',0,1);box(U.gf,0.25,2.85,0.25,wx(4.4),1.43,11.4+oz,'#efe9da',0,1);
+  for(let i=0;i<26;i++)box(U.gf,0.05,1.2,0.05,wx(4.4+i*0.22),0.6,12.4+oz,'#1f1f1f');
+  box(U.gf,5.8,0.06,0.06,wx(7.2),1.2,12.4+oz,'#1f1f1f');
+  box(U.gf,1.4,0.9,0.2,wx(0.7),0.45,12.4+oz,'#f4f1e8',0,1);
+  // front garden planter + small shrubs
+  box(U.gf,3.6,0.35,0.7,wx(2.1),0.18,12.9+oz,'#d9d2c2',0,1);
+  for(let i=0;i<4;i++){const m=new T.Mesh(new T.IcosahedronGeometry(.32,1),M('#5f9a45',{flatShading:true}));m.position.set(wx(0.75+i*0.9),0.6,12.9+oz);m.castShadow=true;U.gf.add(m);}
+  // glass: living front door, master balcony door, family window, side windows (with frames)
+  const gl=new T.MeshStandardMaterial({color:lin('#9cc3d8'),roughness:.12,metalness:.35,transparent:true,opacity:.82,emissive:0x000000});glassMats.push(gl);
+  const glass=(g,w,h,d,x,y,z)=>{const m=new T.Mesh(new T.BoxGeometry(w,h,d),gl);m.position.set(x,y,z);g.add(m);
+   const fr=new T.LineSegments(new T.EdgesGeometry(new T.BoxGeometry(w+.06,h+.06,d+.02)),new T.LineBasicMaterial({color:0x222222}));fr.position.set(x,y,z);g.add(fr);};
+  glass(U.gf,3,2.2,0.2,wx(2.1),1.3,11+oz);glass(U.uf,2.4,2.2,0.2,wx(2.1),Y2+1.3,11+oz);
+  glass(U.uf,2.6,1.4,0.2,wx(7.1),Y2+1.6,8.2+oz);glass(U.gf,0.2,2.2,2,wx(0),1.3,7.6+oz);
+  glass(U.uf,0.2,1.3,1.6,wx(0),Y2+1.6,1.8+oz);glass(U.uf,0.2,1.3,1.6,wx(0),Y2+1.6,8.6+oz);
+  // warm interior lamps for evening
+  [[U.gf,2.1,1.6,7],[U.uf,Y2+1.9,2.1,8],[U.uf,Y2+1.9,7,6]].forEach(([g,y,x,z])=>{const p=new T.PointLight(lin('#ffcf8a'),0,9,2);p.position.set(wx(x),y,z+oz);g.add(p);lamps.push(p);});
+  // furniture
+  const fz=(f,y,c,h)=>box(f.g,f.w,h,f.d,wx(f.x+f.w/2),y+h/2,f.z+f.d/2+oz,c);
+  const F=(g,x,z,w,d,y,h,c)=>fz({g,x,z,w,d},y,c,h);
+  const y1=0.14,y2=Y2+0.14;
+  F(U.gf,1.4,1.6,1.6,1,y1,0.75,'#7a5232');F(U.gf,0.4,1.4,0.5,1.8,y1,0.45,'#c9b79c');F(U.gf,3.0,1.4,0.5,1.8,y1,0.45,'#c9b79c');
+  F(U.gf,0.25,6.6,0.9,2.4,y1,0.7,'#5b6f7a');F(U.gf,1.9,7.2,0.8,1.2,y1,0.4,'#7a5232');F(U.gf,3.7,6.8,0.4,2,y1,0.6,'#3a3a3a');
+  F(U.gf,1.2,6.4,2.2,3,y1,0.02,'#d9cbb0');
+  F(U.gf,4.4,0.15,3,0.6,y1,0.9,'#d8d1c0');F(U.gf,6.0,0.15,1.4,0.6,y1,1.9,'#efefef');
+  F(U.gf,5.2,6.4,1.9,4.4,y1,1.3,'#c9463a');F(U.gf,7.6,6.4,1.9,4.4,y1,1.3,'#e8e8e8');
+  for(let i=0;i<8;i++)F(U.gf,4.2,3.3+i*0.26,1.8,0.26,y1+i*0.35,0.12,'#6b4a2c');
+  F(U.uf,0.9,0.2,1.6,2,y2,0.5,'#f2efe8');F(U.uf,0.9,0.2,1.6,0.5,y2+0.5,0.12,'#a9c3cf');F(U.uf,6.6,0.2,1.6,2,y2,0.5,'#f2efe8');F(U.uf,6.6,0.2,1.6,0.5,y2+0.5,0.12,'#e3b6a0');
+  F(U.uf,0.15,7.5,2,1.8,y2,0.55,'#f2efe8');F(U.uf,0.15,7.5,0.15,1.8,y2,1.1,'#7a5232');F(U.uf,0.6,7.5,0.5,1.8,y2+0.55,0.1,'#d9b48a');
+  F(U.uf,6.4,6.9,2.4,0.9,y2,0.7,'#d9a441');F(U.uf,7,3.8,1.6,0.4,y2,0.6,'#3a3a3a');F(U.uf,2.5,3.8,0.6,2.2,y2,2,'#c9b79c');
+  F(U.uf,6.0,5.2,2.4,1.4,y2,0.02,'#b9c7c9');
+  F(U.uf,4.2,3.6,1.8,2.6,y2,0.05,'#3b2a1c');
+  // roofs: hip over front wing and over rear block
+  const roofM=new T.MeshStandardMaterial({color:lin('#4a4440'),roughness:.7,side:T.DoubleSide,flatShading:true});
+  const hip=(x0,x1,z0,z1,y,h)=>{
+   const o=0.6;[x0,x1]=[Math.min(wx(x0),wx(x1))-o,Math.max(wx(x0),wx(x1))+o];z0+=oz-o;z1+=oz+o;
+   const w=x1-x0,d=z1-z0,p=[];let a,b,c,e,r1,r2;
+   a=[x0,y,z0];b=[x1,y,z0];c=[x1,y,z1];e=[x0,y,z1];
+   if(w>=d){const zm=(z0+z1)/2;r1=[x0+d/2,y+h,zm];r2=[x1-d/2,y+h,zm];p.push(e,c,r2,e,r2,r1,b,a,r1,b,r1,r2,a,e,r1,c,b,r2);}
+   else{const xm=(x0+x1)/2;r1=[xm,y+h,z0+w/2];r2=[xm,y+h,z1-w/2];p.push(a,e,r2,a,r2,r1,c,b,r1,c,r1,r2,b,a,r1,e,c,r2);}
+   const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(p.flat(),3));geo.computeVertexNormals();
+   const m=new T.Mesh(geo,roofM);m.castShadow=true;U.roof.add(m);
+   const ed=new T.LineSegments(new T.EdgesGeometry(geo,20),new T.LineBasicMaterial({color:0x1d1b1a,transparent:true,opacity:.5}));U.roof.add(ed);
+   box(U.roof,w-0.2,0.25,0.06,(x0+x1)/2,y-0.1,z1,'#f4f1e8');
+  };
+  hip(0,4.2,0,11,5.95,2.2);hip(4.2,10,0,8.2,5.95,1.6);
+  return U;
+ }
+ const L=unit(-1),R=unit(1);
+ // camera state
+ let yaw=-0.55,pitch=0.3,dist=44,tx=0,ty=2.6,tgt={yaw,pitch,dist,ty,tx},eve=false,anim=0,lay=0,layT=0;
+ const modes={out:{pitch:0.3,dist:44,ty:2.6,tx:0},up:{pitch:1.0,dist:34,ty:3,tx:-5},down:{pitch:1.0,dist:31,ty:0.5,tx:-5},layer:{pitch:0.36,dist:50,ty:7.6,tx:-5}};
+ const tags=[...stage.querySelectorAll('[data-tag]')],tagPos={roof:[-11.2,0,0],uf:[-11.2,0,0],gf:[-11.2,0,0]},v=new T.Vector3();
+ function render(){
+  cam.position.set(tx+Math.sin(yaw)*Math.cos(pitch)*dist,ty+Math.sin(pitch)*dist,Math.cos(yaw)*Math.cos(pitch)*dist);
+  cam.lookAt(tx,ty,0);
+  L.uf.position.y=lay*4.4;L.roof.position.y=lay*9.2;
+  tagPos.gf[1]=1.5;tagPos.uf[1]=4.5+lay*4.4;tagPos.roof[1]=7+lay*9.2;
+  const w=stage.clientWidth,h=stage.clientHeight;
+  tags.forEach(t=>{v.set(...tagPos[t.dataset.tag]).project(cam);t.style.transform=`translate(${Math.max(6,Math.min(w-t.offsetWidth-6,(v.x*.5+.5)*w-t.offsetWidth))}px,${(-v.y*.5+.5)*h-14}px)`;});
+  ren.render(scene,cam);
+ }
+ function loop(){
+  yaw+=(tgt.yaw-yaw)*0.12;pitch+=(tgt.pitch-pitch)*0.12;dist+=(tgt.dist-dist)*0.12;ty+=(tgt.ty-ty)*0.12;tx+=(tgt.tx-tx)*0.12;lay+=(layT-lay)*0.09;
+  render();if(anim-->0)requestAnimationFrame(loop);
+ }
+ const kick=()=>{if(anim<=0){anim=70;requestAnimationFrame(loop);}else anim=70;};
+ let cur='out';
+ function size(){const w=stage.clientWidth,h=stage.clientHeight;ren.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();
+  const base=w<560?1.18:1;Object.keys(modes).forEach(k=>modes[k].k=base);tgt.dist=(modes[cur].dist)*base;dist=tgt.dist;render();}
+ function setMode(m){
+  cur=m;L.roof.visible=m=='out'||m=='layer';L.uf.visible=m!='down';R.g.visible=m!='layer';
+  layT=m=='layer'?1:0;stage.classList.toggle('layer',m=='layer');
+  Object.assign(tgt,{pitch:modes[m].pitch,dist:modes[m].dist*(modes[m].k||1),ty:modes[m].ty,tx:modes[m].tx});
+  document.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mode==m));
+  setList(m);kick();
+ }
+ document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>setMode(b.dataset.mode));
+ document.getElementById('eve').onclick=e=>{
+  eve=!eve;e.currentTarget.setAttribute('aria-pressed',eve);stage.classList.toggle('eve',eve);
+  hemi.intensity=eve?0.35:1.0;sun.intensity=eve?0.9:2.4;sun.color.copy(lin(eve?'#ff9a5c':'#fff1d6'));fill.intensity=eve?0.25:0.5;
+  ren.toneMappingExposure=eve?1.25:1.05;
+  lamps.forEach(p=>p.intensity=eve?2.2:0);
+  glassMats.forEach(g=>{g.color.copy(lin(eve?'#ffe2a0':'#9cc3d8'));g.emissive.copy(lin(eve?'#b07a24':'#000000'));});kick();
+ };
+ let drag=null;
+ stage.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;drag={x:e.clientX,y:e.clientY};stage.setPointerCapture(e.pointerId);stage.style.cursor='grabbing';});
+ stage.addEventListener('pointermove',e=>{if(!drag)return;tgt.yaw-=(e.clientX-drag.x)*0.008;tgt.pitch=Math.max(0.12,Math.min(1.35,tgt.pitch+(e.clientY-drag.y)*0.004));drag={x:e.clientX,y:e.clientY};kick();});
+ const end=()=>{drag=null;stage.style.cursor='grab';};
+ stage.addEventListener('pointerup',end);stage.addEventListener('pointercancel',end);
+ const ro=new ResizeObserver(size);ro.observe(stage);
+ if(!matchMedia('(prefers-reduced-motion: reduce)').matches){tgt.yaw=-0.35;kick();}
+}else{stage.querySelector('.note').textContent='เปิดโมเดล 3 มิติไม่ได้ในเบราว์เซอร์นี้ ดูแปลนด้านล่างแทน';}
+}
+</script>

@@ -1,0 +1,103 @@
+/* ===== FONTS — change fonts here only =====
+   Self-hosted files live in src/assets/fonts/. Google fonts are linked in src/layouts/Base.astro. */
+@font-face {
+  font-family: "Mitr";
+  src: url("../assets/fonts/Mitr-ExtraLight.woff2") format("woff2");
+  font-weight: 200;
+  font-display: swap;
+}
+@font-face {
+  font-family: "SOV_wong";
+  src: url("../assets/fonts/SOV_wong.woff2") format("woff2");
+  font-display: swap;
+}
+/* ------------------------------------------------------------------
+   Design tokens. Change colours and fonts here only.
+   Palette B "ขาวอุ่น วอลนัท": warm white, soft gold from the logo,
+   walnut-brown dark sections.
+------------------------------------------------------------------- */
+:root {
+  --bg: #F8F7F4;          /* page background (warm white) */
+  --surface: #FFFFFF;     /* cards, light sections */
+  --fg: #1F1D1A;          /* main text */
+  --muted: #6E675F;       /* secondary text */
+  --line: #E6E1D9;        /* borders */
+  --ink: #1F1D1A;         /* dark buttons */
+  --accent: #9A7B4F;      /* gold: pins, highlights, primary buttons */
+  --accent-ink: #FFFFFF;  /* text on gold */
+  --accent-text: #7D6038; /* gold dark enough for small text on cream */
+  --dark: #3A3129;        /* dark sections */
+  --on-dark: #F5F1EA;     /* text on photos / dark sections */
+  --on-dark-muted: #D8CEBF;
+  --todo: #b45309;        /* placeholder marks (only while content is missing) */
+
+  /* Fonts: each language picks its own logo / heading / body face.
+     Small labels keep IBM Plex Sans Thai in both languages. */
+  --font-logo: "SOV_wong", "Trirong", Georgia, serif;
+  --display: "Noto Sans Thai", "Trirong", Georgia, serif;  /* temp lookalike of Tannakone Thin; swap when licensed */
+  --display-stretch: 62.5%;
+  --body: "Sarabun", system-ui, sans-serif;
+  --small: "IBM Plex Sans Thai", system-ui, sans-serif;
+  --display-weight: 100;
+
+  --radius: 18px;         /* soft corners on photos that are not full-screen */
+  --radius-sm: 12px;
+  --ease: cubic-bezier(.22,.61,.36,1);
+  --max: 1200px;
+  --gutter: max(20px, env(safe-area-inset-left, 0px));
+}
+:root:lang(en) {
+  --display: "Playfair Display", Georgia, serif;
+  --body: "Manrope", system-ui, sans-serif;
+  --display-weight: 400;
+  --display-stretch: 100%;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { -webkit-text-size-adjust: 100%; scroll-padding-top: 80px; }
+body { margin: 0; background: var(--bg); color: var(--fg); font-family: var(--body); font-size: 16px; line-height: 1.7; }
+h1, h2, h3 { font-family: var(--display); font-weight: var(--display-weight); line-height: 1.3; text-wrap: balance; margin: 0; }
+p { margin: 0; }
+a { color: inherit; }
+button { font: inherit; color: inherit; }
+img { display: block; max-width: 100%; height: auto; }
+picture { display: contents; }
+:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+
+.wrap { max-width: var(--max); margin-inline: auto; padding-inline: var(--gutter); }
+.eyebrow { font-family: var(--small); font-size: 12px; letter-spacing: .18em; text-transform: uppercase; font-weight: 500; color: var(--muted); }
+.icon { width: 18px; height: 18px; flex: none; }
+.todo { outline: 1.5px dashed var(--todo); outline-offset: 2px; border-radius: 2px; }
+.todo::before { content: attr(data-todo) " · "; font-family: var(--small); font-size: .62em; letter-spacing: 0; color: var(--todo); vertical-align: middle; font-weight: 500; }
+.scene .todo, .dark .todo { outline-color: #fbbf24; }
+.scene .todo::before, .dark .todo::before { color: #fbbf24; }
+
+.btn { display: inline-flex; align-items: center; gap: 10px; border: 1px solid currentColor; background: transparent; padding: 12px 22px; border-radius: 999px; cursor: pointer; text-decoration: none; font-size: 15px; white-space: nowrap; }
+.btn.light { background: var(--on-dark); color: var(--dark); border-color: var(--on-dark); }
+.btn.gold { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.btn.dark { background: var(--ink); color: var(--surface); border-color: var(--ink); }
+.btn:hover { filter: brightness(1.1); }
+.link { font-size: 15px; text-decoration: none; border-bottom: 1px solid currentColor; padding-bottom: 1px; cursor: pointer; background: none; border-top: 0; border-inline: 0; padding-inline: 0; }
+
+.sec { padding-block: clamp(72px, 10vw, 112px); }
+.sec-head { display: grid; gap: 12px; margin-bottom: 40px; max-width: 660px; }
+.sec-head h2 { font-size: clamp(30px, 4vw, 50px); }
+.sec-head p { color: var(--muted); }
+
+.reveal { opacity: 0; transform: translateY(26px); transition: opacity .9s var(--ease), transform .9s var(--ease); transition-delay: var(--d, 0s); }
+.reveal.in { opacity: 1; transform: none; }
+
+/* smooth fade between pages (browsers that support it) */
+@view-transition { navigation: auto; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+  .reveal { opacity: 1; transform: none; }
+  @view-transition { navigation: none; }
+}
+
+h1, h2, h3, .w-nums b, .stats b { font-stretch: var(--display-stretch, 100%); }
+
+/* ===== ROUND 4: richer feel on light background ===== */
+.script { display:block; font-family:"Playfair Display", Georgia, serif; font-style:italic; font-size:clamp(18px,1.6vw,22px); color:var(--accent); letter-spacing:.01em; margin:-2px 0 6px; }
