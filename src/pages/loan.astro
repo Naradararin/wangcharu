@@ -1,0 +1,216 @@
+---
+import Base from "../layouts/Base.astro";
+import Icon from "../components/Icon.astro";
+import data from "../data/units.json";
+import loan from "../data/loan.json";
+
+const base = import.meta.env.BASE_URL.replace(/\/$/, "");
+const baht = (n: number) => n.toLocaleString("th-TH");
+const units = [...data.units].sort((a, b) => a.price - b.price);
+const cfg = { ...loan, units: units.map((u) => ({ plot: u.plot, no: u.no, price: u.price })) };
+const after = loan.mrr - loan.mrrDiscount;
+---
+<Base title="จำลองการผ่อนบ้าน | หมู่บ้านวังจารุ บางบัวทอง" description="คำนวณค่างวดบ้านจารุวรี หมู่บ้านวังจารุ ดูสัดส่วนต่อรายได้ และจำลองดอกเบี้ยลอยตัว 1,000 แบบ ว่าค่างวดอาจขึ้นลงแค่ไหน">
+  <header class="hdr solid">
+    <div class="wrap bar">
+      <a class="brand" href={`${base}/`}><b>บ้านวังจารุ</b><span>บางบัวทอง · นนทบุรี</span></a>
+      <nav aria-label="เมนู"><a href={`${base}/#house`}>แบบบ้าน</a><a href={`${base}/#price`}>ราคา</a><a href={`${base}/#compare`}>เทียบ</a><a href={`${base}/loan/`} aria-current="page">ผ่อนบ้าน</a><a href={`${base}/#contact`}>ติดต่อ</a></nav>
+      <a class="btn gold sm" href="#consult"><Icon name="line" />ปรึกษา</a>
+    </div>
+  </header>
+
+  <main class="loan">
+    <div class="wrap">
+      <div class="sec-head">
+        <p class="eyebrow">จำลองการผ่อนบ้าน</p>
+        <span class="script">Mortgage simulator</span>
+        <h1>ผ่อนเดือนละเท่าไร<br />และถ้าดอกเบี้ยขึ้นล่ะ</h1>
+        <p>กรอกตัวเลขของคุณ ระบบคำนวณค่างวด สัดส่วนต่อรายได้ และลองสุ่มดอกเบี้ยลอยตัว 1,000 แบบตลอดสัญญา ว่าค่างวดอาจขึ้นลงได้แค่ไหน</p>
+      </div>
+
+      <div class="lgrid">
+        <form class="lform card" id="f" novalidate>
+          <label>ราคาบ้าน
+            <select id="unit">
+              {units.map((u, i) => <option value={u.price} selected={i === 0}>แปลง {u.plot} · {baht(u.price)} บาท</option>)}
+              <option value="custom">กำหนดราคาเอง</option>
+            </select>
+          </label>
+          <label id="customWrap" hidden>ราคาที่กำหนดเอง (บาท)
+            <input id="price" inputmode="numeric" value={units[0].price} />
+          </label>
+          <label>เงินดาวน์ (บาท)
+            <input id="down" inputmode="numeric" value={loan.defaultDown} />
+            <small>ตามใบราคา จ่ายก่อนโอน {baht(loan.defaultDown)} บาท</small>
+          </label>
+          <label>รายได้ต่อเดือน (บาท)
+            <input id="income" inputmode="numeric" placeholder="เช่น 50,000" />
+          </label>
+          <label>ภาระหนี้อื่นต่อเดือน (บาท)
+            <input id="debt" inputmode="numeric" placeholder="ค่างวดรถ บัตรเครดิต ฯลฯ" value="0" />
+          </label>
+          <label>ระยะผ่อน <output id="yearsOut">{loan.defaultYears} ปี</output>
+            <input id="years" type="range" min="10" max={loan.maxYears} step="1" value={loan.defaultYears} />
+          </label>
+          <p class="small muted">ดอกเบี้ยตั้งต้น: {loan.promoYears} ปีแรก {loan.promoRate}% จากนั้นลอยตัว MRR − {loan.mrrDiscount}% (≈ {after.toFixed(2)}% วันนี้) อ้างอิง{loan.rateAsOf}</p>
+        </form>
+
+        <section class="lres" aria-live="polite">
+          <div class="card big">
+            <p class="eyebrow">ค่างวดช่วง {loan.promoYears} ปีแรก</p>
+            <b id="pay1">–</b>
+            <p class="muted small">ยอดกู้ <span id="principal">–</span> บาท · หลังปีที่ {loan.promoYears} ประมาณ <span id="pay2">–</span> บาท/เดือน ถ้าดอกเบี้ยเท่าวันนี้</p>
+          </div>
+          <div class="card">
+            <div class="dti-head"><span>ค่างวดหลังหมดโปร + หนี้อื่น เทียบรายได้</span><b id="dti">–</b></div>
+            <div class="meter"><i id="dtiBar"></i><em style={`left:${loan.dtiWarn}%`}></em></div>
+            <p id="dtiMsg" class="small muted">กรอกรายได้ต่อเดือนเพื่อดูสัดส่วน</p>
+          </div>
+          <div class="card">
+            <h2 class="h3">ถ้าดอกเบี้ยลอยตัวขึ้นลง</h2>
+            <p class="small muted">สุ่มดอกเบี้ย 1,000 แบบตลอด <span id="yrs2">30</span> ปี แถบสีคือช่วงค่างวดที่เป็นไปได้ในแต่ละปี</p>
+            <div id="chart" class="chart" role="img" aria-label="กราฟช่วงค่างวดต่อเดือนตลอดสัญญา"></div>
+            <div class="cases">
+              <div><span>กรณีดี</span><b id="good">–</b><small>ค่างวดสูงสุดที่เจอ</small></div>
+              <div><span>กรณีกลาง</span><b id="mid">–</b><small>ค่างวดสูงสุดที่เจอ</small></div>
+              <div class="bad"><span>กรณีแย่</span><b id="bad">–</b><small>ค่างวดสูงสุดที่เจอ</small></div>
+            </div>
+            <p class="small muted">กรณีดี กลาง แย่ = เปอร์เซ็นไทล์ที่ 10, 50 และ 90 ของ 1,000 แบบ ดอกเบี้ยรวมทั้งสัญญาในกรณีกลางประมาณ <span id="int">–</span> บาท</p>
+          </div>
+        </section>
+      </div>
+
+      <section class="card consult" id="consult">
+        <h2 class="h3">ปรึกษาเจ้าหน้าที่</h2>
+        <p class="muted">ฝากชื่อและเบอร์ไว้ เจ้าหน้าที่จะโทรกลับพร้อมผลจำลองนี้ ช่วยดูว่าควรยื่นธนาคารไหน และเตรียมเอกสารอะไร</p>
+        <form id="cf" novalidate>
+          <label>ชื่อ<input id="cname" autocomplete="name" required /></label>
+          <label>เบอร์โทร<input id="cphone" type="tel" inputmode="tel" autocomplete="tel" required placeholder="08x-xxx-xxxx" /></label>
+          <label class="check"><input type="checkbox" id="consent" required /> ยินยอมให้เก็บชื่อ เบอร์โทร และผลจำลองนี้ เพื่อติดต่อกลับเรื่องการซื้อบ้านเท่านั้น</label>
+          <button class="btn gold" type="submit"><Icon name="phone" />ส่งให้เจ้าหน้าที่</button>
+          <p id="cmsg" class="small" role="status"></p>
+          <textarea id="summary" readonly hidden rows="8"></textarea>
+        </form>
+      </section>
+
+      <p class="disclaim">ผลทั้งหมดเป็นการประมาณการเพื่อช่วยวางแผน ไม่ใช่ผลอนุมัติสินเชื่อ ธนาคารพิจารณาจากรายได้ ภาระหนี้ ประวัติเครดิต และอายุผู้กู้ การจำลองดอกเบี้ยลอยตัวเป็นการสุ่มตามสมมติฐาน ไม่ใช่การพยากรณ์ {loan.rateNote}</p>
+    </div>
+  </main>
+
+  <script type="application/json" id="cfg" set:html={JSON.stringify(cfg)} />
+  <script>
+    const C = JSON.parse(document.getElementById("cfg")!.textContent!);
+    const $ = (id: string) => document.getElementById(id) as any;
+    const num = (el: HTMLInputElement) => Number(String(el.value).replace(/[^\d.]/g, "")) || 0;
+    const fmt = (n: number) => Math.round(n).toLocaleString("th-TH");
+    const annuity = (P: number, ratePct: number, months: number) => {
+      const r = ratePct / 100 / 12;
+      return r === 0 ? P / months : (P * r) / (1 - Math.pow(1 + r, -months));
+    };
+    // Seeded random numbers so the same inputs always give the same chart.
+    const rng = (seed: number) => () => { seed |= 0; seed = (seed + 0x6d2b79f5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+    const gauss = (r: () => number) => Math.sqrt(-2 * Math.log(1 - r())) * Math.cos(2 * Math.PI * r());
+
+    // One path: fixed promo rate, then MRR moves once a year (random walk pulled back toward today's MRR).
+    // The bank re-sets the payment each year from the remaining balance and remaining term.
+    function path(P: number, years: number, r: () => number, noisy = true) {
+      const pays: number[] = []; let bal = P, mrr = C.mrr, interest = 0;
+      for (let y = 0; y < years; y++) {
+        if (y >= C.promoYears) {
+          mrr += C.sim.meanReversion * (C.mrr - mrr) + (noisy ? C.sim.yearlyStdev * gauss(r) : 0);
+          mrr = Math.min(C.sim.maxMrr, Math.max(C.sim.minMrr, mrr));
+        }
+        const rate = y < C.promoYears ? C.promoRate : Math.max(0, mrr - C.mrrDiscount);
+        const pay = annuity(bal, rate, (years - y) * 12);
+        for (let m = 0; m < 12; m++) { const i = bal * rate / 1200; interest += i; bal -= pay - i; }
+        pays.push(pay);
+      }
+      return { pays, interest };
+    }
+    const pct = (arr: number[], p: number) => { const s = [...arr].sort((a, b) => a - b); return s[Math.min(s.length - 1, Math.floor(p * s.length))]; };
+
+    let last: any = null;
+    function run() {
+      const isCustom = $("unit").value === "custom";
+      $("customWrap").hidden = !isCustom;
+      const price = isCustom ? num($("price")) : Number($("unit").value);
+      const down = Math.min(num($("down")), price);
+      const income = num($("income")), debt = num($("debt"));
+      const years = Number($("years").value);
+      $("yearsOut").textContent = years + " ปี"; $("yrs2").textContent = years;
+      const P = Math.max(0, price - down);
+      $("principal").textContent = fmt(P);
+      const pay1 = annuity(P, C.promoRate, years * 12);
+      $("pay1").textContent = fmt(pay1) + " บาท/เดือน";
+      const pay2 = path(P, years, Math.random, false).pays[Math.min(C.promoYears, years - 1)];
+      $("pay2").textContent = fmt(pay2);
+
+      // affordability
+      const ratio = income > 0 ? ((Math.max(pay1, pay2) + debt) / income) * 100 : 0;
+      $("dti").textContent = income > 0 ? ratio.toFixed(0) + "%" : "–";
+      $("dtiBar").style.width = Math.min(100, ratio) + "%";
+      $("dtiBar").className = ratio > C.dtiWarn ? "over" : "";
+      $("dtiMsg").textContent = !income ? "กรอกรายได้ต่อเดือนเพื่อดูสัดส่วน"
+        : ratio > C.dtiWarn ? `สัดส่วนเกิน ${C.dtiWarn}% ซึ่งธนาคารส่วนใหญ่มักพิจารณายากขึ้น ลองเพิ่มเงินดาวน์ ยืดระยะผ่อน ปิดหนี้บางก้อน หรือกู้ร่วม เจ้าหน้าที่ช่วยดูทางเลือกให้ได้`
+        : `อยู่ในเกณฑ์ที่ธนาคารส่วนใหญ่รับได้ (ไม่เกิน ${C.dtiWarn}%)`;
+
+      // Monte Carlo
+      const r = rng(Math.round(P / 1000) * 31 + years);
+      const byYear: number[][] = Array.from({ length: years }, () => []), peaks: number[] = [], ints: number[] = [];
+      for (let k = 0; k < C.sim.runs; k++) {
+        const { pays, interest } = path(P, years, r);
+        pays.forEach((p, y) => byYear[y].push(p)); peaks.push(Math.max(...pays)); ints.push(interest);
+      }
+      const band = byYear.map((v) => [pct(v, 0.1), pct(v, 0.5), pct(v, 0.9)]);
+      const cases = [pct(peaks, 0.1), pct(peaks, 0.5), pct(peaks, 0.9)];
+      $("good").textContent = fmt(cases[0]); $("mid").textContent = fmt(cases[1]); $("bad").textContent = fmt(cases[2]);
+      $("int").textContent = fmt(pct(ints, 0.5));
+      draw(band);
+      last = { price, down, P, income, debt, years, pay1, pay2, ratio, cases, interest: pct(ints, 0.5) };
+    }
+
+    function draw(band: number[][]) {
+      const W = 640, H = 260, L = 56, R = 12, T = 12, B = 30, n = band.length;
+      const max = Math.max(...band.map((b) => b[2])) * 1.08, min = Math.min(...band.map((b) => b[0])) * 0.9;
+      const x = (i: number) => L + (i / Math.max(1, n - 1)) * (W - L - R), y = (v: number) => T + (1 - (v - min) / (max - min)) * (H - T - B);
+      const line = (k: number) => band.map((b, i) => `${i ? "L" : "M"}${x(i).toFixed(1)},${y(b[k]).toFixed(1)}`).join("");
+      const area = line(2) + band.map((b, i) => `L${x(n - 1 - i).toFixed(1)},${y(band[n - 1 - i][0]).toFixed(1)}`).join("") + "Z";
+      const ticks = [0, 1, 2, 3].map((t) => min + ((max - min) * t) / 3);
+      const xt = [1, Math.round(n / 3), Math.round((2 * n) / 3), n];
+      $("chart").innerHTML = `<svg viewBox="0 0 ${W} ${H}">
+        ${ticks.map((v) => `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" class="grid"/><text x="${L - 8}" y="${y(v) + 4}" text-anchor="end">${(v / 1000).toFixed(1)}k</text>`).join("")}
+        ${xt.map((t) => `<text x="${x(t - 1)}" y="${H - 8}" text-anchor="middle">ปีที่ ${t}</text>`).join("")}
+        <path d="${area}" class="band"/><path d="${line(2)}" class="bad"/><path d="${line(1)}" class="mid"/><path d="${line(0)}" class="good"/>
+      </svg>`;
+    }
+
+    $("f").addEventListener("input", run); run();
+
+    // Consult form: send to the configured endpoint, or hand off to LINE, or show the text to copy.
+    $("cf").addEventListener("submit", async (e: Event) => {
+      e.preventDefault();
+      const name = $("cname").value.trim(), phone = $("cphone").value.replace(/[^\d+]/g, "");
+      const msg = $("cmsg");
+      if (!name || phone.length < 9) { msg.textContent = "กรุณากรอกชื่อและเบอร์โทรให้ครบ"; return; }
+      if (!$("consent").checked) { msg.textContent = "กรุณากดยินยอมก่อนส่ง"; return; }
+      const d = last;
+      const text = [`ขอปรึกษาเรื่องผ่อนบ้าน หมู่บ้านวังจารุ`, `ชื่อ: ${name}`, `โทร: ${phone}`,
+        `ราคาบ้าน: ${fmt(d.price)} บาท · ดาวน์ ${fmt(d.down)} · ยอดกู้ ${fmt(d.P)}`,
+        `ระยะผ่อน: ${d.years} ปี · ค่างวด ${C.promoYears} ปีแรก ~${fmt(d.pay1)} หลังจากนั้น ~${fmt(d.pay2)} บาท/เดือน`,
+        `รายได้: ${fmt(d.income)} · หนี้อื่น: ${fmt(d.debt)} · สัดส่วน ${d.income ? d.ratio.toFixed(0) + "%" : "-"}`,
+        `จำลองดอกเบี้ยลอยตัว ค่างวดสูงสุด ดี/กลาง/แย่: ${fmt(d.cases[0])} / ${fmt(d.cases[1])} / ${fmt(d.cases[2])} บาท`].join("\n");
+      if (C.consult.endpoint) {
+        try {
+          const res = await fetch(C.consult.endpoint, { method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json" }, body: JSON.stringify({ name, phone, summary: text, ...d }) });
+          if (!res.ok) throw new Error(String(res.status));
+          msg.textContent = "ส่งเรียบร้อย เจ้าหน้าที่จะติดต่อกลับเร็วๆ นี้"; ($("cf") as HTMLFormElement).reset(); return;
+        } catch { msg.textContent = "ส่งไม่สำเร็จ ลองอีกครั้ง หรือคัดลอกข้อความด้านล่างส่งทาง LINE"; }
+      } else if (C.consult.lineOA) {
+        location.href = `https://line.me/R/oaMessage/${encodeURIComponent(C.consult.lineOA)}/?${encodeURIComponent(text)}`; return;
+      } else {
+        msg.textContent = "ช่องทางรับข้อมูลยังไม่พร้อม คัดลอกข้อความด้านล่างแล้วส่งให้เจ้าหน้าที่ได้เลย";
+      }
+      $("summary").hidden = false; $("summary").value = text;
+    });
+  </script>
+</Base>

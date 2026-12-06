@@ -1,0 +1,29 @@
+{
+  "_อ่านก่อนแก้": "แก้ตัวเลขในไฟล์นี้ได้เลย แล้ว push เว็บจะอัปเดตเอง ดอกเบี้ยเป็น % ต่อปี",
+
+  "promoRate": 3.0,
+  "promoYears": 3,
+  "mrr": 6.7,
+  "mrrDiscount": 1.0,
+
+  "rateAsOf": "MRR ธนาคารหลัก 6.60–6.95% (ธ.ค. 2568)",
+  "rateNote": "ค่าตั้งต้นเป็นตัวอย่าง ดอกเบี้ยจริงขึ้นกับธนาคาร โปรโมชัน และคุณสมบัติผู้กู้",
+
+  "sim": {
+    "runs": 1000,
+    "yearlyStdev": 0.45,
+    "meanReversion": 0.25,
+    "minMrr": 4.5,
+    "maxMrr": 10.0
+  },
+
+  "defaultDown": 90000,
+  "defaultYears": 30,
+  "maxYears": 40,
+  "dtiWarn": 40,
+
+  "consult": {
+    "endpoint": "",
+    "lineOA": ""
+  }
+}

@@ -106,3 +106,50 @@
 .verdict h3 { font-size: 22px; margin-bottom: 6px; }
 .verdict p { color: var(--muted); }
 @media (max-width: 760px) { .verdict { grid-template-columns: 1fr; } }
+
+/* mortgage simulator */
+.cost-cta { margin: -16px 0 40px; }
+.hdr nav a[aria-current] { color: var(--accent-text); }
+.loan { padding-top: 110px; padding-bottom: 64px; }
+.loan h1 { font-size: clamp(36px, 6vw, 64px); line-height: 1.1; }
+.loan .h3 { font-size: 24px; margin-bottom: 4px; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; }
+.lgrid { display: grid; grid-template-columns: minmax(0, 380px) minmax(0, 1fr); gap: 20px; align-items: start; }
+.lform { display: grid; gap: 16px; position: sticky; top: 84px; }
+.lform label, #cf label { display: grid; gap: 6px; font-family: var(--small); font-size: 14px; font-weight: 500; }
+.lform small { font-weight: 400; color: var(--muted); }
+.lform input:not([type=range]), .lform select, #cf input:not([type=checkbox]) { font: 400 17px var(--body); padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--bg); color: var(--fg); width: 100%; min-height: 48px; }
+.lform input:focus, .lform select:focus, #cf input:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+.lform input[type=range] { accent-color: var(--accent); width: 100%; height: 32px; }
+.lform output { float: right; font-family: var(--display); font-stretch: var(--display-stretch); font-weight: 200; font-size: 22px; }
+.lres { display: grid; gap: 16px; }
+.big b { display: block; font-family: var(--display); font-stretch: var(--display-stretch); font-weight: 200; font-size: clamp(40px, 7vw, 64px); line-height: 1.1; margin: 4px 0 6px; }
+.dti-head { display: flex; justify-content: space-between; align-items: baseline; font-family: var(--small); font-size: 14px; }
+.dti-head b { font-family: var(--display); font-stretch: var(--display-stretch); font-weight: 200; font-size: 34px; }
+.meter { position: relative; height: 10px; border-radius: 99px; background: var(--line); margin: 8px 0 10px; overflow: visible; }
+.meter i { display: block; height: 100%; border-radius: 99px; background: var(--accent); width: 0; transition: width .4s var(--ease); }
+.meter i.over { background: #b45309; }
+.meter em { position: absolute; top: -4px; bottom: -4px; width: 2px; background: var(--fg); opacity: .5; }
+.chart svg { width: 100%; height: auto; display: block; margin: 8px 0; }
+.chart text { font: 11px var(--small); fill: var(--muted); }
+.chart .grid { stroke: var(--line); }
+.chart .band { fill: var(--accent); opacity: .16; }
+.chart path:not(.band) { fill: none; stroke-width: 2; }
+.chart .mid { stroke: var(--accent); }
+.chart .good { stroke: #4f7a5a; stroke-dasharray: 4 3; }
+.chart .bad { stroke: #b45309; stroke-dasharray: 4 3; }
+.cases { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 6px 0 10px; }
+.cases div { border-top: 3px solid #4f7a5a; padding-top: 8px; display: grid; }
+.cases div:nth-child(2) { border-color: var(--accent); }
+.cases .bad { border-color: #b45309; }
+.cases span { font-family: var(--small); font-size: 13px; color: var(--muted); }
+.cases b { font-family: var(--display); font-stretch: var(--display-stretch); font-weight: 200; font-size: clamp(24px, 4vw, 32px); }
+.cases small { font-size: 11px; color: var(--muted); }
+.consult { margin-top: 24px; display: grid; gap: 8px; }
+#cf { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 8px; }
+#cf .check { grid-column: 1 / -1; display: flex; gap: 10px; align-items: flex-start; font-weight: 400; color: var(--muted); }
+#cf .check input { width: 20px; height: 20px; margin-top: 2px; accent-color: var(--accent); flex: none; }
+#cf button, #cf #cmsg, #cf textarea { grid-column: 1 / -1; justify-self: start; }
+#cf textarea { width: 100%; font: 14px var(--small); padding: 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--bg); color: var(--fg); }
+.disclaim { margin-top: 24px; font-size: 13px; color: var(--muted); border-left: 3px solid var(--accent); padding-left: 12px; max-width: 760px; }
+@media (max-width: 860px) { .lgrid { grid-template-columns: 1fr; } .lform { position: static; } #cf { grid-template-columns: 1fr; } }
