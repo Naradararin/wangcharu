@@ -1,0 +1,325 @@
+---
+import Base from "../layouts/Base.astro";
+const base = import.meta.env.BASE_URL.replace(/\/$/, "");
+---
+<Base title="ลองจัดบ้านของคุณ | บ้านจารุวรี หมู่บ้านวังจารุ" description="ลากวางเตียง โซฟา โต๊ะกินข้าว ตู้เย็น ตามขนาดจริงบนแปลนบ้านจารุวรี ดูแบบ 3 มิติ ลองยืนในแต่ละห้อง และแชร์แบบที่จัดเสร็จ">
+  <header class="hdr solid">
+    <div class="wrap bar">
+      <a class="brand" href={`${base}/`}><b>บ้านวังจารุ</b><span>บางบัวทอง · นนทบุรี</span></a>
+      <nav aria-label="เมนู"><a href={`${base}/#price`}>ราคา</a><a href={`${base}/loan/`}>ผ่อนบ้าน</a><a href={`${base}/layout/`} aria-current="page">จัดบ้าน</a><a href={`${base}/travel/`}>เดินทาง</a><a href={`${base}/#contact`}>ติดต่อ</a></nav>
+      <a class="btn gold sm" href={`${base}/#contact`}>นัดชมบ้าน</a>
+    </div>
+  </header>
+
+  <main class="loan lay">
+    <div class="wrap">
+      <div class="sec-head">
+        <p class="eyebrow">บ้านจารุวรี 165 ตร.ม.</p>
+        <span class="script">Make it yours</span>
+        <h1>ลองจัดบ้านของคุณ</h1>
+        <p>แตะเฟอร์นิเจอร์เพื่อวางลงบนแปลน ลากเพื่อย้าย แตะอีกครั้งเพื่อหมุนหรือลบ แล้วกดดู 3 มิติ เพื่อลองยืนในห้องจริงว่าโล่งหรือแน่นแค่ไหน</p>
+      </div>
+
+      <div class="lay-bar">
+        <div class="seg" role="group" aria-label="เลือกชั้น">
+          <button type="button" data-floor="1" aria-pressed="true">ชั้นล่าง</button>
+          <button type="button" data-floor="2" aria-pressed="false">ชั้นบน</button>
+        </div>
+        <div class="seg" role="group" aria-label="มุมมอง">
+          <button type="button" data-view="plan" aria-pressed="true">แปลน</button>
+          <button type="button" data-view="3d" aria-pressed="false">3 มิติ</button>
+        </div>
+      </div>
+
+      <div class="lay-grid">
+        <div class="lay-stage card">
+          <svg id="plan" role="application" aria-label="แปลนบ้าน ลากเฟอร์นิเจอร์เพื่อจัดวาง"></svg>
+          <div id="three" hidden></div>
+          <div id="eyes" class="eyes" hidden></div>
+          <div id="sel" class="sel" hidden>
+            <b id="selName"></b>
+            <label>กว้าง <input id="selW" type="number" step="0.05" min="0.2" max="4" inputmode="decimal" /> ม.</label>
+            <label>ยาว <input id="selD" type="number" step="0.05" min="0.2" max="4" inputmode="decimal" /> ม.</label>
+            <button type="button" id="rot" class="btn sm">หมุน 90°</button>
+            <button type="button" id="del" class="btn sm">ลบ</button>
+          </div>
+        </div>
+
+        <aside class="card lay-side">
+          <h2 class="h3">เฟอร์นิเจอร์</h2>
+          <p class="small muted">ขนาดมาตรฐานทั่วไป แก้กว้าง/ยาวให้ตรงของจริงได้หลังวาง</p>
+          <div id="cat" class="cat"></div>
+          <p id="warn" class="small warn" hidden></p>
+          <div class="share">
+            <button type="button" id="shareImg" class="btn gold">แชร์ภาพที่จัดเสร็จ</button>
+            <button type="button" id="shareLink" class="btn">คัดลอกลิงก์แบบนี้</button>
+            <button type="button" id="reset" class="btn ghost sm">ล้างทั้งหมด</button>
+          </div>
+          <p id="msg" class="small muted" aria-live="polite"></p>
+        </aside>
+      </div>
+
+      <p class="disclaim">ขนาดห้องวัดตามสัดส่วนจากแปลนในโบรชัวร์ของโครงการ ซึ่งไม่ได้ระบุตัวเลขขนาด จึงคลาดได้ราว 10–20 ซม. ไม่ได้แสดงประตู หน้าต่าง และเสา ก่อนซื้อเฟอร์นิเจอร์จริงแนะนำให้วัดหน้างานที่บ้านตัวอย่างอีกครั้ง</p>
+    </div>
+  </main>
+
+  <script is:inline src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script>
+    type Room = { n: string; x: number; z: number; w: number; d: number; c: string; open?: number };
+    type Item = { k: string; f: number; x: number; z: number; r: number; w: number; d: number };
+    const $ = (id: string) => document.getElementById(id) as any;
+    // plan in metres: x 0 = outer side wall, 10 = shared wall; z 0 = rear, larger = front (same as the 3D model page)
+    const C = { wood: "#d9b48a", tile: "#efe8d8", blue: "#cfe4ee", grey: "#dfe1dd", park: "#e3e5e0", fam: "#e2c19c", stone: "#efe9db", bed: "#efe2cc" };
+    const ROOMS: Record<number, Room[]> = {
+      1: [
+        { n: "มุมทานอาหาร", x: 0, z: 0, w: 4.2, d: 4.6, c: C.wood },
+        { n: "ห้องรับแขก", x: 0, z: 4.6, w: 4.2, d: 6.4, c: C.wood },
+        { n: "ครัว", x: 4.2, z: 0, w: 3.4, d: 3.2, c: C.tile },
+        { n: "ซักล้าง", x: 7.6, z: 0, w: 2.4, d: 3.2, c: C.grey },
+        { n: "บันได", x: 4.2, z: 3.2, w: 1.8, d: 2.2, c: C.wood },
+        { n: "ห้องน้ำ", x: 6, z: 3.2, w: 1.6, d: 2.2, c: C.blue },
+        { n: "เก็บของ", x: 7.6, z: 3.2, w: 2.4, d: 2.2, c: C.grey },
+        { n: "ที่จอดรถ", x: 4.2, z: 5.4, w: 5.8, d: 6.1, c: C.park, open: 1 },
+        { n: "ระเบียง", x: -1.3, z: 6, w: 1.3, d: 3.4, c: C.stone, open: 1 },
+      ],
+      2: [
+        { n: "ห้องนอน 2", x: 0, z: 0, w: 3.6, d: 3.6, c: C.bed },
+        { n: "ห้องน้ำ 2", x: 3.6, z: 0, w: 1.4, d: 2.6, c: C.blue },
+        { n: "โถง", x: 3.6, z: 2.6, w: 1.4, d: 1, c: C.fam },
+        { n: "ห้องนอน 3", x: 5, z: 0, w: 5, d: 3.6, c: C.bed },
+        { n: "ห้องน้ำใหญ่", x: 0, z: 3.6, w: 2.4, d: 2.6, c: C.blue },
+        { n: "ตู้เสื้อผ้า", x: 2.4, z: 3.6, w: 1.8, d: 2.6, c: C.bed },
+        { n: "ห้องนอนใหญ่", x: 0, z: 6.2, w: 4.2, d: 4.8, c: C.bed },
+        { n: "ห้องพักผ่อน", x: 4.2, z: 3.6, w: 5.8, d: 4.6, c: C.fam },
+        { n: "ระเบียง", x: 0, z: 11, w: 4.2, d: 1.2, c: C.stone, open: 1 },
+      ],
+    };
+    // walls drawn as rectangles; living + dining are one open space
+    const WALLS: Record<number, number[][]> = {
+      1: [[0, 0, 4.2, 11], [4.2, 0, 3.4, 3.2], [7.6, 0, 2.4, 3.2], [6, 3.2, 1.6, 2.2], [7.6, 3.2, 2.4, 2.2], [4.2, 3.2, 1.8, 2.2]],
+      2: [[0, 0, 3.6, 3.6], [3.6, 0, 1.4, 2.6], [5, 0, 5, 3.6], [0, 3.6, 2.4, 2.6], [2.4, 3.6, 1.8, 2.6], [0, 6.2, 4.2, 4.8], [4.2, 3.6, 5.8, 4.6]],
+    };
+    const CAT: Record<string, { n: string; w: number; d: number; h: number; c: string; f: number }> = {
+      bed6: { n: "เตียง 6 ฟุต", w: 1.8, d: 2.0, h: 0.5, c: "#f3ead9", f: 2 },
+      bed5: { n: "เตียง 5 ฟุต", w: 1.5, d: 2.0, h: 0.5, c: "#f3ead9", f: 2 },
+      bed35: { n: "เตียง 3.5 ฟุต", w: 1.05, d: 2.0, h: 0.5, c: "#f3ead9", f: 2 },
+      wardrobe: { n: "ตู้เสื้อผ้า", w: 1.2, d: 0.6, h: 2.0, c: "#b8926a", f: 2 },
+      desk: { n: "โต๊ะทำงาน", w: 1.2, d: 0.6, h: 0.75, c: "#c9a46a", f: 2 },
+      sofa3: { n: "โซฟา 3 ที่นั่ง", w: 2.0, d: 0.9, h: 0.8, c: "#7d8f86", f: 1 },
+      sofa2: { n: "โซฟา 2 ที่นั่ง", w: 1.5, d: 0.85, h: 0.8, c: "#7d8f86", f: 1 },
+      tv: { n: "ชั้นวางทีวี", w: 1.6, d: 0.4, h: 0.6, c: "#6b5440", f: 1 },
+      dine4: { n: "โต๊ะกินข้าว 4 ที่", w: 1.2, d: 0.8, h: 0.75, c: "#a87a4f", f: 1 },
+      dine6: { n: "โต๊ะกินข้าว 6 ที่", w: 1.6, d: 0.9, h: 0.75, c: "#a87a4f", f: 1 },
+      fridge: { n: "ตู้เย็น", w: 0.7, d: 0.75, h: 1.8, c: "#dfe3e6", f: 1 },
+      washer: { n: "เครื่องซักผ้า", w: 0.6, d: 0.65, h: 0.85, c: "#e8ecef", f: 1 },
+    };
+    const STARTER: Item[] = [
+      { k: "sofa3", f: 1, x: 1.1, z: 8.3, r: 90, w: 2.0, d: 0.9 }, { k: "tv", f: 1, x: 3.6, z: 8.3, r: 90, w: 1.6, d: 0.4 },
+      { k: "dine4", f: 1, x: 2.1, z: 2.3, r: 90, w: 1.2, d: 0.8 }, { k: "fridge", f: 1, x: 6.6, z: 0.5, r: 0, w: 0.7, d: 0.75 },
+      { k: "bed6", f: 2, x: 1.2, z: 8.6, r: 90, w: 1.8, d: 2.0 }, { k: "bed5", f: 2, x: 1.6, z: 1.1, r: 0, w: 1.5, d: 2.0 },
+    ];
+
+    let items: Item[] = [], floor = 1, view = "plan", sel = -1;
+    const fp = (it: Item) => (it.r % 180 ? [it.d, it.w] : [it.w, it.d]); // footprint along x,z
+    const inside = (a: number[], b: number[]) => a[0] >= b[0] - 0.01 && a[1] >= b[1] - 0.01 && a[0] + a[2] <= b[0] + b[2] + 0.01 && a[1] + a[3] <= b[1] + b[3] + 0.01;
+    const hit = (a: number[], b: number[]) => a[0] < b[0] + b[2] - 0.01 && b[0] < a[0] + a[2] - 0.01 && a[1] < b[1] + b[3] - 0.01 && b[1] < a[1] + a[3] - 0.01;
+    const rect = (it: Item) => { const [w, d] = fp(it); return [it.x - w / 2, it.z - d / 2, w, d]; };
+    function problems(i: number) {
+      const it = items[i], r = rect(it), out: string[] = [];
+      if (!ROOMS[it.f].some((rm) => inside(r, [rm.x, rm.z, rm.w, rm.d])) && !WALLS[it.f].some((w) => inside(r, w))) out.push("คร่อมผนังหรือล้นออกนอกห้อง");
+      if (items.some((o, j) => j !== i && o.f === it.f && hit(r, rect(o)))) out.push("ชนกับเฟอร์นิเจอร์ชิ้นอื่น");
+      return out;
+    }
+
+    // ---------- plan (SVG) ----------
+    const svg = $("plan") as SVGSVGElement, K = 60, OX = 1.6, OZ = 0.3;
+    const X = (x: number) => (x + OX) * K, Y = (z: number) => (z + OZ) * K;
+    svg.setAttribute("viewBox", `0 0 ${(10 + OX + 0.3) * K} ${(12.6 + OZ) * K}`);
+    const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;");
+    function drawPlan() {
+      let g = `<rect x="0" y="0" width="100%" height="100%" fill="#fbf8f1"/>`;
+      for (const r of ROOMS[floor]) g += `<rect x="${X(r.x)}" y="${Y(r.z)}" width="${r.w * K}" height="${r.d * K}" fill="${r.c}" ${r.open ? 'stroke="#a7aea8" stroke-width="2" stroke-dasharray="8 6"' : ""}/>`;
+      for (const w of WALLS[floor]) g += `<rect x="${X(w[0])}" y="${Y(w[1])}" width="${w[2] * K}" height="${w[3] * K}" fill="none" stroke="#2b2b2b" stroke-width="6"/>`;
+      for (const r of ROOMS[floor]) g += `<text x="${X(r.x + r.w / 2)}" y="${Y(r.z) + 26}" text-anchor="middle" font-size="20" font-family="sans-serif" fill="#5b5148">${esc(r.n)}</text>`;
+      // 1 m scale bar
+      g += `<g font-family="sans-serif" font-size="18" fill="#5b5148"><rect x="${X(-1.4)}" y="${Y(12.35)}" width="${K}" height="6" fill="#2b2b2b"/><text x="${X(-1.4) + K + 8}" y="${Y(12.35) + 8}">1 เมตร</text></g>`;
+      items.forEach((it, i) => {
+        if (it.f !== floor) return;
+        const [x, z, w, d] = rect(it), bad = problems(i).length > 0, c = CAT[it.k];
+        g += `<g data-i="${i}" class="fur" style="cursor:grab"><rect x="${X(x)}" y="${Y(z)}" width="${w * K}" height="${d * K}" rx="6" fill="${c.c}" fill-opacity=".92" stroke="${bad ? "#c2410c" : i === sel ? "#9A7B4F" : "#4b4038"}" stroke-width="${i === sel || bad ? 5 : 2}"/>`;
+        g += `<text x="${X(x + w / 2)}" y="${Y(z + d / 2) + 6}" text-anchor="middle" font-size="${Math.max(16, Math.min(22, (w * K) / 5))}" font-family="sans-serif" fill="#1d1a17" pointer-events="none">${esc(c.n)}</text></g>`;
+      });
+      svg.innerHTML = g;
+    }
+
+    // drag
+    let drag: { i: number; dx: number; dz: number; moved: boolean; sx: number; sy: number } | null = null;
+    const toPlan = (e: PointerEvent) => { const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(svg.getScreenCTM()!.inverse()); return [p.x / K - OX, p.y / K - OZ]; };
+    svg.addEventListener("pointerdown", (e) => {
+      const g = (e.target as Element).closest(".fur") as HTMLElement | null;
+      if (!g) { sel = -1; render(); return; }
+      const i = Number(g.dataset.i), [px, pz] = toPlan(e);
+      drag = { i, dx: items[i].x - px, dz: items[i].z - pz, moved: false, sx: e.clientX, sy: e.clientY };
+      svg.setPointerCapture(e.pointerId); e.preventDefault();
+    });
+    svg.addEventListener("pointermove", (e) => {
+      if (!drag) return;
+      if (Math.hypot(e.clientX - drag.sx, e.clientY - drag.sy) > 4) drag.moved = true;
+      if (!drag.moved) return;
+      const [px, pz] = toPlan(e), it = items[drag.i];
+      it.x = Math.round((px + drag.dx) * 20) / 20; it.z = Math.round((pz + drag.dz) * 20) / 20;
+      sel = drag.i; drawPlan();
+    });
+    const up = () => { if (!drag) return; sel = drag.i; drag = null; render(); };
+    svg.addEventListener("pointerup", up); svg.addEventListener("pointercancel", up);
+
+    // ---------- catalogue, selection, warnings ----------
+    $("cat").innerHTML = Object.entries(CAT).map(([k, c]) => `<button type="button" data-k="${k}"><span>${c.n}</span><small>${c.w} × ${c.d} ม.</small></button>`).join("");
+    $("cat").addEventListener("click", (e: Event) => {
+      const b = (e.target as Element).closest("button") as HTMLElement | null; if (!b) return;
+      const k = b.dataset.k!, c = CAT[k];
+      // find the first free spot inside a closed room (0.25 m grid); else drop it in the middle of the first room
+      const it: Item = { k, f: floor, x: 0, z: 0, r: 0, w: c.w, d: c.d };
+      items.push(it); sel = items.length - 1;
+      let ok = false;
+      for (const r of ROOMS[floor].filter((r) => !r.open)) {
+        for (let z = r.z + c.d / 2 + 0.1; !ok && z <= r.z + r.d - c.d / 2; z += 0.25)
+          for (let x = r.x + c.w / 2 + 0.1; !ok && x <= r.x + r.w - c.w / 2; x += 0.25) { it.x = x; it.z = z; ok = !problems(sel).length; }
+        if (ok) break;
+      }
+      if (!ok) { const r = ROOMS[floor][0]; it.x = r.x + r.w / 2; it.z = r.z + r.d / 2; } if (view !== "plan") setView("plan"); render();
+    });
+    $("rot").onclick = () => { if (sel < 0) return; items[sel].r = (items[sel].r + 90) % 360; render(); };
+    $("del").onclick = () => { if (sel < 0) return; items.splice(sel, 1); sel = -1; render(); };
+    for (const [id, key] of [["selW", "w"], ["selD", "d"]] as const) $(id).addEventListener("change", () => {
+      const v = parseFloat($(id).value); if (sel < 0 || !(v >= 0.2 && v <= 4)) return; (items[sel] as any)[key] = v; render();
+    });
+    $("reset").onclick = () => { items = []; sel = -1; render(); };
+
+    function render() {
+      drawPlan();
+      const s = sel >= 0 ? items[sel] : null;
+      $("sel").hidden = !s || view !== "plan";
+      if (s) { $("selName").textContent = CAT[s.k].n; $("selW").value = s.w; $("selD").value = s.d; }
+      const warns = items.map((_, i) => problems(i).map((p) => `${CAT[items[i].k].n} (${items[i].f === 1 ? "ชั้นล่าง" : "ชั้นบน"}): ${p}`)).flat();
+      $("warn").hidden = !warns.length; $("warn").innerHTML = warns.map(esc).join("<br>");
+      try { history.replaceState(null, "", "#" + encode()); } catch {}
+      if (view === "3d") build3d();
+    }
+
+    // ---------- floors / views ----------
+    document.querySelectorAll<HTMLButtonElement>("[data-floor]").forEach((b) => b.onclick = () => {
+      floor = Number(b.dataset.floor); sel = -1;
+      document.querySelectorAll("[data-floor]").forEach((x) => x.setAttribute("aria-pressed", String(x === b))); render(); eyes();
+    });
+    document.querySelectorAll<HTMLButtonElement>("[data-view]").forEach((b) => b.onclick = () => setView(b.dataset.view!));
+    function setView(v: string) {
+      view = v; document.querySelectorAll("[data-view]").forEach((x) => x.setAttribute("aria-pressed", String((x as HTMLElement).dataset.view === v)));
+      svg.style.display = v === "plan" ? "" : "none"; $("three").hidden = v !== "3d"; $("eyes").hidden = v !== "3d";
+      if (v === "3d") { init3d(); build3d(); eyes(); } render();
+    }
+
+    // ---------- 3D ----------
+    const THREE = (window as any).THREE;
+    let ren: any, scene: any, cam: any, group: any, yaw = 0.7, pitch = 0.9, dist = 16, eye: number[] | null = null, look = [0, 0];
+    function init3d() {
+      if (ren || !THREE) { if (!THREE) $("three").innerHTML = '<p class="small muted" style="padding:20px">เปิดภาพ 3 มิติไม่ได้ในเบราว์เซอร์นี้</p>'; return; }
+      const el = $("three"); ren = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+      ren.setPixelRatio(Math.min(devicePixelRatio, 2)); el.appendChild(ren.domElement);
+      scene = new THREE.Scene(); scene.background = new THREE.Color("#eef1ea");
+      cam = new THREE.PerspectiveCamera(50, 1, 0.05, 200);
+      scene.add(new THREE.HemisphereLight(0xffffff, 0xb9a88f, 0.75));
+      const sun = new THREE.DirectionalLight(0xfff3dd, 0.6); sun.position.set(-6, 12, 8); scene.add(sun);
+      new ResizeObserver(size).observe(el);
+      let d: any = null;
+      el.addEventListener("pointerdown", (e: PointerEvent) => { d = { x: e.clientX, y: e.clientY }; el.setPointerCapture(e.pointerId); });
+      el.addEventListener("pointermove", (e: PointerEvent) => {
+        if (!d) return; const dx = e.clientX - d.x, dy = e.clientY - d.y; d = { x: e.clientX, y: e.clientY };
+        if (eye) { look[0] -= dx * 0.006; look[1] = Math.max(-0.6, Math.min(0.5, look[1] - dy * 0.004)); } else { yaw -= dx * 0.008; pitch = Math.max(0.25, Math.min(1.45, pitch + dy * 0.005)); }
+        draw();
+      });
+      el.addEventListener("pointerup", () => (d = null));
+    }
+    function size() { const el = $("three"), w = el.clientWidth, h = el.clientHeight; if (!w) return; ren.setSize(w, h, false); cam.aspect = w / h; dist = w / h < 1 ? 32 : 17; cam.updateProjectionMatrix(); draw(); }
+    const cx = 4.35, cz = 5.5; // centre of plan
+    function box(w: number, h: number, d: number, c: string, x: number, y: number, z: number) {
+      const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), new THREE.MeshLambertMaterial({ color: c })); m.position.set(x - cx, y, z - cz); group.add(m); return m;
+    }
+    function build3d() {
+      if (!ren) return;
+      if (group) scene.remove(group);
+      group = new THREE.Group(); scene.add(group);
+      const H = 2.6, T = 0.1;
+      for (const r of ROOMS[floor]) box(r.w, 0.04, r.d, r.c, r.x + r.w / 2, 0, r.z + r.d / 2);
+      for (const [x, z, w, d] of WALLS[floor]) {
+        box(w, H, T, "#f7f4ee", x + w / 2, H / 2, z + T / 2); box(w, H, T, "#f7f4ee", x + w / 2, H / 2, z + d - T / 2);
+        box(T, H, d, "#f4f0e8", x + T / 2, H / 2, z + d / 2); box(T, H, d, "#f4f0e8", x + w - T / 2, H / 2, z + d / 2);
+      }
+      for (const it of items) if (it.f === floor) { const [x, z, w, d] = rect(it), c = CAT[it.k]; box(w, c.h, d, c.c, x + w / 2, c.h / 2 + 0.02, z + d / 2); }
+      draw();
+    }
+    function draw() {
+      if (!ren) return;
+      if (eye) {
+        cam.position.set(eye[0] - cx, 1.55, eye[1] - cz);
+        cam.lookAt(eye[0] - cx + Math.sin(look[0]) * Math.cos(look[1]), 1.55 + Math.sin(look[1]), eye[1] - cz + Math.cos(look[0]) * Math.cos(look[1]));
+        cam.fov = 70;
+      } else {
+        cam.position.set(Math.sin(yaw) * Math.cos(pitch) * dist, Math.sin(pitch) * dist, Math.cos(yaw) * Math.cos(pitch) * dist); cam.lookAt(0, 0, 0); cam.fov = 50;
+      }
+      cam.updateProjectionMatrix(); ren.render(scene, cam);
+    }
+    // "stand in the room": eye-level presets
+    function eyes() {
+      const el = $("eyes"), rooms = ROOMS[floor].filter((r) => !r.open && r.w * r.d >= 6);
+      el.innerHTML = `<button type="button" data-e="-1" aria-pressed="${!eye}">มองจากด้านบน</button>` + rooms.map((r, i) => `<button type="button" data-e="${i}">ยืนใน${esc(r.n)}</button>`).join("");
+      el.onclick = (e: Event) => {
+        const b = (e.target as Element).closest("button") as HTMLElement | null; if (!b) return;
+        const i = Number(b.dataset.e);
+        if (i < 0) eye = null; else { const r = rooms[i]; eye = [r.x + 0.4, r.z + 0.4]; look = [Math.atan2(r.w - 0.8, r.d - 0.8), -0.15]; }
+        el.querySelectorAll("button").forEach((x: Element) => x.setAttribute("aria-pressed", String(x === b))); draw();
+      };
+    }
+
+    // ---------- share ----------
+    function encode() { return btoa(unescape(encodeURIComponent(JSON.stringify(items.map((i) => [i.k, i.f, i.x, i.z, i.r, i.w, i.d]))))); }
+    function decode(h: string) {
+      try { return (JSON.parse(decodeURIComponent(escape(atob(h)))) as any[]).filter((a) => CAT[a[0]]).map((a) => ({ k: a[0], f: a[1], x: +a[2], z: +a[3], r: +a[4], w: +a[5], d: +a[6] })); } catch { return null; }
+    }
+    async function planImage(): Promise<Blob> {
+      const out = document.createElement("canvas"), sc = 2, vb = svg.viewBox.baseVal;
+      const floors = [1, 2], keep = floor, imgs: HTMLImageElement[] = [];
+      for (const f of floors) {
+        floor = f; drawPlan();
+        const src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(new XMLSerializer().serializeToString(svg));
+        const im = new Image(); await new Promise((r) => { im.onload = r; im.src = src; }); imgs.push(im);
+      }
+      floor = keep; drawPlan();
+      const w = vb.width * sc / 2, h = vb.height * sc / 2, head = 70;
+      out.width = w * 2 + 30; out.height = h + head + 40;
+      const g = out.getContext("2d")!;
+      g.fillStyle = "#fbf8f1"; g.fillRect(0, 0, out.width, out.height);
+      g.fillStyle = "#1d1a17"; g.font = "600 30px sans-serif"; g.fillText("บ้านจารุวรี · หมู่บ้านวังจารุ บางบัวทอง", 20, 44);
+      imgs.forEach((im, i) => { g.drawImage(im, i * (w + 30), head, w, h); g.font = "600 24px sans-serif"; g.fillText(i ? "ชั้นบน" : "ชั้นล่าง", i * (w + 30) + 16, head + h + 30); });
+      return new Promise((r) => out.toBlob((b) => r(b!), "image/png"));
+    }
+    $("shareImg").onclick = async () => {
+      $("msg").textContent = "กำลังทำภาพ...";
+      try {
+        const blob = await planImage(), file = new File([blob], "wangcharu-layout.png", { type: "image/png" });
+        const nav = navigator as any;
+        if (nav.canShare && nav.canShare({ files: [file] })) { await nav.share({ files: [file], title: "บ้านที่ฉันจัด", text: location.href }); $("msg").textContent = ""; return; }
+        const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = file.name; a.click();
+        $("msg").textContent = "บันทึกภาพลงเครื่องแล้ว";
+      } catch { $("msg").textContent = "ยกเลิกการแชร์"; }
+    };
+    $("shareLink").onclick = async () => {
+      render();
+      try { await navigator.clipboard.writeText(location.href); $("msg").textContent = "คัดลอกลิงก์แล้ว ส่งให้คนอื่นเปิดดูแบบเดียวกันได้"; }
+      catch { $("msg").textContent = "คัดลอกไม่ได้ ให้คัดลอกลิงก์จากแถบที่อยู่แทน"; }
+    };
+
+    items = (location.hash.length > 1 && decode(location.hash.slice(1))) || STARTER.map((s) => ({ ...s }));
+    render(); eyes();
+  </script>
+</Base>
