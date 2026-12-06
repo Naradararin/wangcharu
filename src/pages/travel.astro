@@ -1,0 +1,60 @@
+---
+import Base from "../layouts/Base.astro";
+import t from "../data/travel.json";
+
+const base = import.meta.env.BASE_URL.replace(/\/$/, "");
+const fmt = (m: number) => (m >= 60 ? `${Math.floor(m / 60)} ชม.${m % 60 ? ` ${m % 60} นาที` : ""}` : `${m} นาที`);
+const range = ([a, b]: number[]) => (b < 60 ? `${a}–${b} นาที` : `${fmt(a)} – ${fmt(b)}`);
+const max = Math.max(...t.places.flatMap((p) => [p.normal[1], p.morning[1], p.evening[1]]));
+const [lat, lon] = t.origin;
+const gmaps = (q: string, rev = false) => `https://www.google.com/maps/dir/?api=1&${rev ? `origin=${encodeURIComponent(q)}&destination=${lat},${lon}` : `origin=${lat},${lon}&destination=${encodeURIComponent(q)}`}&travelmode=driving`;
+const rows = (p: any) => [
+  { k: "ช่วงปกติ", s: `ออกจากบ้าน ${t.times.normal}`, v: p.normal, c: "n" },
+  { k: "เช้าเร่งด่วน", s: `ออกจากบ้าน ${t.times.morning}`, v: p.morning, c: "m" },
+  { k: "เย็นเร่งด่วน", s: `ขากลับบ้าน ออก ${t.times.evening}`, v: p.evening, c: "e" },
+];
+---
+<Base title="เดินทางจากบ้านไปไหนกี่นาที | หมู่บ้านวังจารุ บางบัวทอง" description="เวลาขับรถจากหมู่บ้านวังจารุไปรถไฟฟ้า ห้าง โรงเรียน และย่านที่ทำงาน ทั้งช่วงปกติและช่วงเร่งด่วน จาก Google Maps">
+  <header class="hdr solid">
+    <div class="wrap bar">
+      <a class="brand" href={`${base}/`}><b>บ้านวังจารุ</b><span>บางบัวทอง · นนทบุรี</span></a>
+      <nav aria-label="เมนู"><a href={`${base}/#price`}>ราคา</a><a href={`${base}/loan/`}>ผ่อนบ้าน</a><a href={`${base}/sun/`}>บ้านเย็น</a><a href={`${base}/travel/`} aria-current="page">เดินทาง</a><a href={`${base}/#contact`}>ติดต่อ</a></nav>
+      <a class="btn gold sm" href={`${base}/#contact`}>นัดชมบ้าน</a>
+    </div>
+  </header>
+
+  <main class="loan travel">
+    <div class="wrap">
+      <div class="sec-head">
+        <p class="eyebrow">การเดินทาง</p>
+        <span class="script">How far is everything?</span>
+        <h1>เดินทางจากบ้านไปไหนกี่นาที</h1>
+        <p>เวลาขับรถจากหมู่บ้านวังจารุ ทั้งช่วงปกติและช่วงเร่งด่วน ตัวเลขเป็นช่วงเวลาที่มักใช้ตามสถิติจราจรของ Google Maps สำหรับ{t.forDay}</p>
+      </div>
+
+      <div class="tcards">
+        {t.places.map((p) => (
+          <article class="card tcard">
+            <div class="thead">
+              <span class="ttype">{p.type}</span>
+              <h2>{p.name}</h2>
+              <p class="small muted">{p.sub} · ประมาณ {p.km} กม.</p>
+            </div>
+            <ul class="trows">
+              {rows(p).map((r) => (
+                <li class={r.c}>
+                  <div><b>{r.k}</b><span>{r.s}</span></div>
+                  <strong>{range(r.v)}</strong>
+                  <div class="tbar" aria-hidden="true"><i style={`left:${(r.v[0] / max) * 100}%;width:${Math.max(2, ((r.v[1] - r.v[0]) / max) * 100)}%`}></i></div>
+                </li>
+              ))}
+            </ul>
+            <p class="tlinks small"><a href={gmaps(p.q)} target="_blank" rel="noopener">ดูเส้นทางไป</a> · <a href={gmaps(p.q, true)} target="_blank" rel="noopener">ดูเส้นทางกลับ</a> <span class="muted">(Google Maps)</span></p>
+          </article>
+        ))}
+      </div>
+
+      <p class="disclaim">ข้อมูลจาก Google Maps ดึงเมื่อ {t.pulled} คำนวณสำหรับ{t.forDay} ช่วงเช้าและช่วงปกติวัดขาออกจากบ้าน ช่วงเย็นวัดขากลับบ้าน เวลาจริงอาจต่างไปตามสภาพจราจร สภาพอากาศ อุบัติเหตุ และงานก่อสร้างถนน แนะนำให้กดดูเส้นทางใน Google Maps ก่อนออกเดินทางทุกครั้ง</p>
+    </div>
+  </main>
+</Base>
